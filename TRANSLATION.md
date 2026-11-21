@@ -84,6 +84,47 @@ don't flatten it to a one-shot command; if the source is bare, don't add
 continuity. The exact English shape is flexible ("keep + -ing", an explicit
 desire clause) — what must match is whether the action is ongoing or one-shot.
 
+## Pause structure is meaning (spoken lines)
+
+"Pacing is craft" and "you are not the editor" apply to prose; this is the same
+law applied to *speech* — and it is where edit passes silently fail, because a
+smoothed line reads better while losing source content. The failure mode:
+a trailing-off utterance gets merged into one fluent sentence.
+
+- **Count pause points.** Every ellipsis cluster (`……` / `...`) and every internal
+  comma (、) between fragments is a pause point. Before a spoken line is final,
+  align source and target and verify the target has the same number of pause
+  points at corresponding positions. If the source trails off in four fragments,
+  the target must trail off in four — never fewer. Demoting a pause (ellipsis →
+  coordinating comma) is a deletion, not a style choice.
+- **Flatness is meaning.** The verb-form rule's mirror image: if the source has
+  no emphasis, no softener, no discourse connector, the target must not gain
+  one. できた ("did it") is not "really did"; ここで ("with this") is not "so".
+  Adding *really / just / so / simply* to make a line land is editing.
+- **Function words keep their function.** Instrumental/terminative/directional
+  words (ここで, ～まで, ～ように) must keep that function in English — do not
+  flatten them into generic connectors or plain comparatives.
+- **It still has to be speakable.** Faithful means faithful to *meaning and
+  register*, not word-for-word. If the literal rendering is clinical — something
+  no person says in that moment — find the natural phrasing that carries the
+  same meaning, function, and pause structure. Naturalness is the floor;
+  faithfulness is the ceiling. When they collide, keep meaning and pauses,
+  reword around them.
+
+Worked case (real line, first-time scene):
+
+- Source: `……これで……最後まで、できた……お兄ちゃん……` — four pause points.
+- Bad final: `"...So I really did make it all the way through, Onii-chan..."`
+  — "So" flattens ここで's instrumental function, "really" adds emphasis the
+  source lacks, and two of the four pauses are gone (one deleted, one demoted
+  to a coordinating comma).
+- Fixed: `"...With this... I did it all the way... Onii-chan..."`
+  — same four pause points at corresponding positions, plain past, no additions.
+
+The check is mechanical: align source/target, count pause points, verify each
+function word has a function in the target. If you cannot do that alignment for
+a line, the line is not done.
+
 ## Pronouns & references (the "you're" vs "it's" problem)
 
 - Japanese drops pronouns and leans on context; English forces you to name the
@@ -127,6 +168,8 @@ desire clause) — what must match is whether the action is ongoing or one-shot.
 - "Clarifying" an intentional cutoff/censor by filling in the withheld word.
 - Flattening 見てて ("keep looking") to a one-shot "Look at me." — or adding
   continuity the source doesn't have.
+- Smoothing a trailing-off spoken line into one fluent sentence — deleting or
+  demoting internal pauses, or gaining emphasis ("really did") the source lacks.
 
 ## Review hand-offs: show verbatim, complete lines
 
