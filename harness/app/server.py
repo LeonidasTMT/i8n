@@ -124,6 +124,7 @@ LOCK = threading.RLock()
 
 STORE_INCONSISTENT = False   # unit-file/index mismatch at boot blocks mutations (G4)
 LOCK_FILE = DASH_ROOT / "harness.lock"
+DRIFT_GATE = bool(_cfg.get("drift_gate", True))   # G6: dirty audit trail blocks lint/build/export
 
 # Registers required by seed_project(); preflight reports missing ones loudly
 # instead of dying in CSV parsing (G2).
@@ -192,6 +193,14 @@ def release_lock():
             LOCK_FILE.unlink()
     except OSError:
         pass
+
+
+def trail_dirty():
+    """G6 drift gate: uncommitted/untracked audit-trail paths = out-of-band state.
+    Returns [] when clean OR when drift_gate is off / not a git repo (advisory only)."""
+    if not DRIFT_GATE:
+        return []
+    return git_porcelain([PROJECT_DIR, HISTORY_DIR]) or []
 
 
 def git_porcelain(paths):
@@ -2419,6 +2428,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json(
                 {"error": "store inconsistent (unit/index mismatch) — mutations blocked "
                           "(G4); reconcile the store and restart the server"}, 409)
+        # G6 drift gate: lint/build/export/reconcile consume the audit trail as truth;
+        # if it has uncommitted/untracked changes, something moved out-of-band and the
+        # result would be built on unprovenanced state. Refuse until committed
+        # (harness_check.py --commit) or the change is explained.
+        if path in ("/api/lint/run", "/api/releases/manifest", "/api/releases/export") \
+                or re.match(r"^/api/line/[^/]+/reconcile$", path):
+            dirty = trail_dirty()
+            if dirty:
+                return self._send_json(
+                    {"error": "drift gate (G6): audit trail has uncommitted/untracked "
+                              "changes — reconcile (commit via harness_check.py --commit, "
+                              "or route the change through the API) before this operation",
+                     "dirty": dirty[:20]}, 409)
         m = re.match(r"^/api/line/([^/]+)$", path)
         if m:
             lid = m.group(1)

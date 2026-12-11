@@ -13,6 +13,9 @@ enforced property instead of a ritual:
 Usage:
     python harness_check.py                 # report; exit 0 (pass) / 1 (fail)
     python harness_check.py --commit [-m M] # commit the audit trail, then re-check
+    python harness_check.py --scope "work/**,exports/**"   # scoped write contract:
+        # after an agent batch, verify NOTHING changed outside the given globs
+        # (relative to repo root). Fails listing every out-of-lane path.
     python harness_check.py --json          # machine-readable
 
 Outside a git repo the git checks degrade to warnings (nothing to enforce
@@ -91,9 +94,34 @@ def check_c4():
     return {"ok": not missing and not extra, "missing": missing, "extra": extra}
 
 
-def run_all():
-    return {"c1_hygiene": check_c1(), "c2_submissions_tracked": check_c2(),
-            "c3_journal": check_c3(), "c4_store_integrity": check_c4()}
+def check_scope(patterns):
+    """Scoped write contract: within a git repo, every changed path must match one
+    of the allowed globs (fnmatch on the repo-relative path; a pattern also covers
+    everything under it). Used to verify an agent batch stayed in its lane."""
+    if not in_repo():
+        return {"ok": True, "warn": "not a git repo — scope not enforceable"}
+    from fnmatch import fnmatch as _fm
+    rc, out, _err = _git(["status", "porcelain", "--untracked-files=all"])
+    outside = []
+    for ln in out.splitlines():
+        if not ln.strip():
+            continue
+        p = ln[3:].strip().strip('"')  # porcelain: XY<space>path — keep leading space intact
+        if " -> " in p:  # rename: check the new path
+            p = p.split(" -> ")[-1].strip().strip('"')
+        if any(_fm(p, g) or _fm(p, g.rstrip("/**") + "/**") or _fm(p, g.rstrip("/**") + "/")
+               for g in patterns):
+            continue
+        outside.append(p)
+    return {"ok": not outside, "outside_scope": outside, "scope": patterns}
+
+
+def run_all(scope=None):
+    r = {"c1_hygiene": check_c1(), "c2_submissions_tracked": check_c2(),
+         "c3_journal": check_c3(), "c4_store_integrity": check_c4()}
+    if scope:
+        r["scope_write_contract"] = check_scope(scope)
+    return r
 
 
 def do_commit(msg):
@@ -116,6 +144,9 @@ def main():
                     help="git add + commit project/, history/, imports/ first")
     ap.add_argument("-m", "--message",
                     default="harness: commit audit trail (submissions/revisions/journal)")
+    ap.add_argument("--scope",
+                    help="comma-separated globs; every changed path must be inside one "
+                         "(scoped write contract — verify an agent batch stayed in its lane)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
 
@@ -123,7 +154,8 @@ def main():
     if args.commit:
         rc |= do_commit(args.message)
 
-    results = run_all()
+    scope = [g.strip() for g in args.scope.split(",") if g.strip()] if args.scope else None
+    results = run_all(scope)
     ok = all(r["ok"] for r in results.values())
     if args.json:
         print(json.dumps({"ok": ok, "checks": results}, indent=1, ensure_ascii=False))
@@ -131,12 +163,14 @@ def main():
         names = {"c1_hygiene": "C1 audit-trail hygiene",
                  "c2_submissions_tracked": "C2 submissions tracked",
                  "c3_journal": "C3 journal no interrupted ops",
-                 "c4_store_integrity": "C4 store integrity"}
+                 "c4_store_integrity": "C4 store integrity",
+                 "scope_write_contract": "C5 scoped write contract"}
         for k, r in results.items():
             mark = "PASS" if r["ok"] else "FAIL"
             print(f"[{mark}] {names[k]}")
             if not r["ok"]:
-                for key in ("dirty", "untracked_submissions", "pending", "missing", "extra"):
+                for key in ("dirty", "untracked_submissions", "pending", "missing", "extra",
+                            "outside_scope"):
                     v = r.get(key)
                     if v:
                         for item in (v if isinstance(v, list) else [v])[:20]:

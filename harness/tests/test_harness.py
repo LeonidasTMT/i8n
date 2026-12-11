@@ -711,3 +711,32 @@ def test_harness_check_c3_and_c4(tmp_path, monkeypatch):
     (units / "U_A.json").rename(units / "U_B.json")
     r = harness_check.check_c4()
     assert not r["ok"] and r["missing"] == ["U_A.json"] and r["extra"] == ["U_B.json"]
+
+
+def test_drift_gate_helper(tmpstore, monkeypatch):
+    monkeypatch.setattr(server, "DRIFT_GATE", False)
+    assert server.trail_dirty() == []
+    monkeypatch.setattr(server, "DRIFT_GATE", True)
+    monkeypatch.setattr(server, "git_porcelain", lambda paths: [" M project/project.json"])
+    assert server.trail_dirty() == [" M project/project.json"]
+    monkeypatch.setattr(server, "git_porcelain", lambda paths: None)  # not a repo → advisory only
+    assert server.trail_dirty() == []
+
+
+def test_scope_write_contract(tmp_path, monkeypatch):
+    hc_dir = Path(__file__).resolve().parents[1]
+    import sys as _sys
+    if str(hc_dir) not in _sys.path:
+        _sys.path.insert(0, str(hc_dir))
+    import harness_check
+    monkeypatch.setattr(harness_check, "in_repo", lambda: True)
+    monkeypatch.setattr(harness_check, "_git", lambda args: (0, (
+        " M work/retrans/scene1/values.txt\n"
+        "?? exports/pre_reseed_x/project.json\n"
+        " M 04. translations/master/lines.tsv\n"
+        "R  old.txt -> work/scratch/moved.txt\n"), ""))
+    r = harness_check.check_scope(["work/**", "exports/**"])
+    assert not r["ok"]
+    assert r["outside_scope"] == ["04. translations/master/lines.tsv"]
+    r2 = harness_check.check_scope(["work/**", "exports/**", "04. translations/**"])
+    assert r2["ok"]

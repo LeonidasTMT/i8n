@@ -58,10 +58,29 @@ stay canonical in the SoT master (`master_tsv`). `parity_report` (in
 | **G3** | `--reseed` refuses when the store has uncommitted changes; always auto-snapshots `project/`+`history/` to `exports/pre_reseed_<ts>/` before wiping (`--reseed-force` overrides) | `server.main()` |
 | **G4** | Unit-file/index mismatch at boot blocks all POST mutations (409) until reconciled + restart | `server.STORE_INCONSISTENT` |
 | **G5** | Store-vs-SoT-master parity reported on `/api/health` (advisory, never blocks) | `server.parity_report()` |
+| **G6** | **Drift gate**: lint-run / release-manifest / release-export / reconcile refuse (409) while the audit trail has uncommitted/untracked changes — those operations consume the trail as truth, so unprovenanced state must be committed or routed through the API first (`drift_gate: false` in config disables) | `server.trail_dirty()` |
+| **C5** | **Scoped write contract**: `harness_check.py --scope "work/**,exports/**"` fails listing every changed path outside the agent's lane (post-batch verification that a worker stayed in scope) | `harness_check.check_scope()` |
 | **L6/S4** | PID lockfile (`harness.lock`) — one live server per store; stale locks are taken over; seed/reseed refuse under a live lock | `server.acquire_lock()` |
 
 `harness_check.py --commit [-m MSG]` commits the audit trail (project/, history/,
 imports/) in one step, then re-checks — submissions should never end up untracked.
+
+## One command for agents
+
+`python harness.py up` is the whole onboarding: seeds if needed, starts the server
+in the background, prints the URL. `status` / `check` / `commit` / `down` / `test`
+wrap the rest. No step-1-2-3 rituals — an agent should never have to remember an
+ordering.
+
+## Regenerate-only builds (project-side contract)
+
+The harness gates *consumption* of unprovenanced state (G6) but the build side is
+project-owned. Rule for every project build script (e.g. `build_release.py`):
+**artifacts are always produced from the ledger/store, never edited in place — and
+the build must report drift** ("N direct edits to derived files detected and
+overwritten"), never squash silently. A direct edit to a derived artifact is then
+provably useless; a direct edit to the ledger is caught by G1/G6 before any build
+can consume it.
 
 ## What's inherited from v2.0 (keep)
 
@@ -89,8 +108,9 @@ pin + git HEAD · external-change watcher with hot reload · loopback-only.
 ## Files
 
 ```
+harness.py                    ONE-COMMAND entry: up/status/check/commit/down/test
 harness.config.example.json   config template (copy → harness.config.json)
-harness_check.py              G1 closeout gate + audit-trail auto-commit
+harness_check.py              G1 closeout gate + C5 scope check + audit-trail auto-commit
 run_server.bat                detached-safe launcher
 app/server.py                 backend (Store, journal, submissions, lint, gates)
 app/git_adapter.py            read-only git interface, path-confined to repo root
