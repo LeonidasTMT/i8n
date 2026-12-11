@@ -18,8 +18,12 @@ Each subfolder is one engine family and contains:
 | [`krkr/`](krkr/) | **KiriKiri / KAG** (`.tjs` engine UI, `.ks` scenario, `.txt` story, `data.xp3`) | proven on a shipped patch |
 | [`unity/`](unity/) | **Unity / Mono** (managed DLL `#US` heap, `.assets` incl. scenario TextAsset CSVs, baked images) | proven on a shipped native build (full JP→EN; no mod in final build) |
 
-> More engines will be added as they're tackled (e.g. Ren'Py, Tyrano, MML).
+> More engines will be added as they're tackled (e.g. Ren'Py, Tyrano, MML, NW.js/Almight).
 > The top level stays an index; each engine is self-contained.
+
+`plans/` holds dated project plans and repo reviews (e.g.
+[`plans/2026-12-11_repo_review_and_3game_plan.md`](plans/2026-12-11_repo_review_and_3game_plan.md)
+— review of ikusei_i18n/harness + plan for the Ura Akiba / AKIBA Idol / Kakurenbo batch).
 
 ## What this repo is / isn't
 
