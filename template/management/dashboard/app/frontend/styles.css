@@ -42,6 +42,8 @@ th { background: var(--panel2); color: var(--muted); font-weight: 600; position:
 tr:hover td { background: var(--panel2); }
 td.mono, .mono { font-family: var(--mono); font-size: 12px; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; border: 1px solid var(--border); white-space: nowrap; }
+a.pill { cursor: pointer; text-decoration: none; color: inherit; }
+a.pill:hover { background: rgba(255, 255, 255, .07); }
 .pill.final { color: var(--ok); border-color: var(--ok); }
 .pill.awaiting_translation, .pill.awaiting_edit, .pill.awaiting_qc { color: var(--warn); border-color: var(--warn); }
 .pill.needs_revision { color: var(--bad); border-color: var(--bad); }

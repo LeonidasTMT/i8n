@@ -1,0 +1,101 @@
+# Translation Harness — generic JP→EN project dashboard + record backend
+
+Local, single-user HTML dashboard for the translation project operating standard:
+per-line **RAW → MTL → TR → ED → QC → FN** state, submission records, revision
+history, lint lifecycle, git association, and release traceability. Stdlib-only
+Python backend, vanilla JS frontend, no build step, loopback-only, no auth.
+
+**Provenance:** forked from `ikusei_i18n/management/dashboard` (Translation
+Harness v2.0, 35 tests) on 2026-12-11 and generalized + hardened per
+[`../plans/2026-12-11_harness_hardening.md`](../plans/2026-12-11_harness_hardening.md).
+This folder is the **canonical copy**; `../template/management/dashboard/` is a
+synced distribution copy (workspace repos must be self-contained). When upgrading
+one, upgrade the other and re-run the tests in both places. `VERSION` holds the
+stamp.
+
+## Install into a workspace
+
+```
+copy i8n\harness\  →  <workspace>\management\harness\     (app/, tests/, harness_check.py, …)
+```
+
+`harness.config.json` is optional — defaults follow the workspace-template
+standard tree (`management/project_registers/`, `04. translations/master/lines.tsv`, …).
+Copy `harness.config.example.json` → `harness.config.json` and override anything
+that differs (project name, catalog/state/patcher paths, research docs, port,
+seed heuristics). Paths are absolute, or relative to `workspace_root`.
+
+## Quickstart
+
+```bat
+cd management\harness
+python app\server.py --seed        :: one-time seed from the registers (G2 preflight)
+python app\server.py               :: serve at http://127.0.0.1:8377
+python harness_check.py            :: closeout gate (run before every commit/closeout)
+python -m pytest tests\test_harness.py -q
+```
+
+## Seed contract
+
+`--seed` builds the store from six CSVs in `registers_dir` (config-overridable):
+`line_register.csv`, `file_register.csv`, `release_line_register.csv`,
+`submission_register.csv`, `submission_line_register.csv`, `qc_findings_register.csv`.
+The column contract is whatever `seed_project()` in `app/server.py` reads; a
+worked example of populated registers lives in ikusei_i18n git history
+(`management/project_registers/` at commit `8457c88`). Missing inputs are
+refused with a clear list (gate **G2**) — never a traceback.
+
+After seed, the store is canonical for *workflow state*; translation **values**
+stay canonical in the SoT master (`master_tsv`). `parity_report` (in
+`/api/health`) is the advisory store-vs-master divergence count (gate **G5**).
+
+## Hardening gates (the reason this fork exists)
+
+| Gate | What it enforces | Where |
+|---|---|---|
+| **G1** | Audit trail is committed: nothing uncommitted/untracked under `project/`, `history/`, `imports/`; every `SUB-*.json` tracked | `harness_check.py` C1/C2 — run at closeout / as pre-commit |
+| **G2** | Seed refuses with an explicit list when register inputs are missing | `server.preflight_seed()` |
+| **G3** | `--reseed` refuses when the store has uncommitted changes; always auto-snapshots `project/`+`history/` to `exports/pre_reseed_<ts>/` before wiping (`--reseed-force` overrides) | `server.main()` |
+| **G4** | Unit-file/index mismatch at boot blocks all POST mutations (409) until reconciled + restart | `server.STORE_INCONSISTENT` |
+| **G5** | Store-vs-SoT-master parity reported on `/api/health` (advisory, never blocks) | `server.parity_report()` |
+| **L6/S4** | PID lockfile (`harness.lock`) — one live server per store; stale locks are taken over; seed/reseed refuse under a live lock | `server.acquire_lock()` |
+
+`harness_check.py --commit [-m MSG]` commits the audit trail (project/, history/,
+imports/) in one step, then re-checks — submissions should never end up untracked.
+
+## What's inherited from v2.0 (keep)
+
+Atomic writes (fsync + `.bak` + replace) · transaction journal with
+interrupted-op detection · optimistic concurrency (`base_rev`) · preview dry-run
+that commits nothing · submission records for accepted **and** rejected changes ·
+lint engine with finding lifecycle (dismiss needs a reason) · reconcile-as-event
+without text revision · roles per field/stage · research-context endpoints that
+report absence instead of fabricating · release manifest = content hashes + QC
+pin + git HEAD · external-change watcher with hot reload · loopback-only.
+
+## Generalized vs ikusei (what changed in the fork)
+
+- All project paths config-driven (`harness.config.json` / `$HARNESS_CONFIG`);
+  defaults = template standard tree. No `ver200` literals anywhere.
+- Seed heuristics configurable: `raw_submission_by_surface` map and
+  `scene_artifact_regex` (default `/retrans/([^/]+)/`); without config, the RAW
+  submission is derived from the earliest RAW row in `submission_register`.
+- Project name/game/version come from config, not hardcoded.
+- Frontend title/brand generic.
+- Tests fully hermetic (the two ikusei-repo-touching tests were replaced with a
+  tmp-git-repo equivalent); new gate tests added — 40 total.
+- `run_server.bat` logs to `logs/server.log` (gitignored), no hardcoded paths.
+
+## Files
+
+```
+harness.config.example.json   config template (copy → harness.config.json)
+harness_check.py              G1 closeout gate + audit-trail auto-commit
+run_server.bat                detached-safe launcher
+app/server.py                 backend (Store, journal, submissions, lint, gates)
+app/git_adapter.py            read-only git interface, path-confined to repo root
+app/lint.py                   lint engine (shared_raw_conflict, duplicate_translation, …)
+app/import_adapters/          csv/tsv/json → normalized rows
+app/frontend/                 index.html, app.js, styles.css
+tests/test_harness.py         40 hermetic tests
+```

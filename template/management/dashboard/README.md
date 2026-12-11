@@ -1,143 +1,99 @@
-# Translation Project Dashboard (template)
+# Translation Harness — generic JP→EN project dashboard + record backend
 
-Local, single-user HTML dashboard for the Visual Novel Translation Project Operating
-Standard: per-line RAW → MTL → TR(Translation) → ED(Editing) → QC → FN(Final) state,
-revision history, issue tracking, and release traceability (catalog / state / patcher).
+Local, single-user HTML dashboard for the translation project operating standard:
+per-line **RAW → MTL → TR → ED → QC → FN** state, submission records, revision
+history, lint lifecycle, git association, and release traceability. Stdlib-only
+Python backend, vanilla JS frontend, no build step, loopback-only, no auth.
 
-No build step. No network exposure (loopback only). No auth (single-user local tool).
-Stdlib-only Python; vanilla JS frontend. Proven on V_ikusei ver2.00 JP→EN (7,662 text
-lines, 80 units) — see that project's `management/dashboard/` for a live example.
+**Provenance:** distribution copy of the canonical harness in `i8n/harness/`
+(forked from ikusei_i18n Translation Harness v2.0 + 2026-12-11 hardening).
+Workspace repos must be self-contained, so this copy lives here; when the
+canonical copy is upgraded, re-copy `app/`, `tests/`, `harness_check.py`, and
+re-run the tests here. `VERSION` holds the stamp.
+
+## Use
+
+This copy already sits where workspaces expect it (`management/dashboard/`).
+Config: copy `harness.config.example.json` → `harness.config.json` and adjust
+if your tree deviates from the standard layout.
+
+`harness.config.json` is optional — defaults follow the workspace-template
+standard tree (`management/project_registers/`, `04. translations/master/lines.tsv`, …).
+Copy `harness.config.example.json` → `harness.config.json` and override anything
+that differs (project name, catalog/state/patcher paths, research docs, port,
+seed heuristics). Paths are absolute, or relative to `workspace_root`.
 
 ## Quickstart
 
 ```bat
-cd management\dashboard
-python app\server.py --seed        :: one-time seed from management/project_registers/
+cd management\harness
+python app\server.py --seed        :: one-time seed from the registers (G2 preflight)
 python app\server.py               :: serve at http://127.0.0.1:8377
+python harness_check.py            :: closeout gate (run before every commit/closeout)
+python -m pytest tests\test_harness.py -q
 ```
 
-- `--reseed` wipes the derived store (`project/`, `history/revisions/*.jsonl`, issues,
-  imports) and rebuilds it from the registers. Human edits made through the UI after a
-  seed are NOT in the registers and will be lost on reseed — export first if needed.
-- `--port N` to change port. `--force` to start even if another server already answers
-  on the port (the guard normally refuses so stale servers cannot shadow new ones).
-- A fresh template workspace has header-only registers → seeding gives an empty
-  dashboard; it fills as the registers fill.
+## Seed contract
 
-## Per-project configuration
+`--seed` builds the store from six CSVs in `registers_dir` (config-overridable):
+`line_register.csv`, `file_register.csv`, `release_line_register.csv`,
+`submission_register.csv`, `submission_line_register.csv`, `qc_findings_register.csv`.
+The column contract is whatever `seed_project()` in `app/server.py` reads; a
+worked example of populated registers lives in ikusei_i18n git history
+(`management/project_registers/` at commit `8457c88`). Missing inputs are
+refused with a clear list (gate **G2**) — never a traceback.
 
-Only two seams, both at the top of `app/server.py`:
+After seed, the store is canonical for *workflow state*; translation **values**
+stay canonical in the SoT master (`master_tsv`). `parity_report` (in
+`/api/health`) is the advisory store-vs-master divergence count (gate **G5**).
 
-- `PROJECT_NAME` — shown in the banner and page title (the h1 comes from seed data).
-- Catalog auto-discovery: `/api/releases` picks the **latest** `<stage>/en_catalog.json`
-  under `04. translations/catalog/` by mtime. Build your stage catalog into that
-  convention; no code change per stage.
+## Hardening gates (the reason this fork exists)
 
-Optional inputs (surfaced, not required): `state/*.json`, `05. patcher/patcher.py`,
-`management/acceptance_tests.py` (enables `/api/releases/run_acceptance`).
-
-## Layout
-
-```
-management/dashboard/
-├── app/
-│   ├── server.py               # stdlib HTTP backend + static frontend host
-│   ├── import_adapters/        # csv / tsv / json → normalized rows
-│   └── frontend/               # index.html, app.js (vanilla JS), styles.css
-├── project/                    # derived store (safe to delete; rebuilt by --reseed)
-│   ├── project.json            # unit registry + line index metadata
-│   ├── units/*.json            # one file per unit (unit id ':' → '_' in filename)
-│   └── issues.json             # seeded from qc_findings_register.csv
-├── history/
-│   ├── submissions/SUB-*.json  # seed submission artifacts (evidence, immutable)
-│   └── revisions/*.jsonl       # per-unit revision log (seed block + live appends)
-├── imports/                    # staged import files (incoming/processed/rejected)
-└── releases/                   # acceptance logs + acceptance_last.json
-```
-
-Commit the generated store (`project/`, `history/`) as provenance — it is a
-projection of the registers, reproducible via `--reseed`, and diffable. Never treat
-it as a separate source of truth.
-
-Registers (source of truth, read-only inputs): `management/project_registers/*.csv`.
-
-## Data model
-
-- **Unit** = primary container of a surface: scenario scene (`scn:`), asset pool
-  (`pool:`), asset data file (`ast:`), managed DLL (`dll:`), or `rule`.
-- **Line** carries per-stage values (`raw`, `mtl`, `tr`, `ed`), stage status map,
-  release status, QC state, and provenance notes.
-- **Release status** (triage, from `release_line_register.csv`):
-  `included` · `untranslated_in_release` · `not_in_native_release` · `excluded_dead`.
-  In-scope = `included`; the rest are informational, never "incomplete work".
-- **Scope buckets** (computed in `/api/project`): `in_scope`, `oos`
-  (= untranslated_in_release + not_in_native_release), `dead_excluded`.
-- **Revision** = one value change with stage, submission id, and position. Seed
-  revisions are stored as a contiguous positional block per line inside the unit's
-  JSONL; live appends carry an explicit `line_id`.
-- **Issue** = seeded QC finding (`qc_findings_register.csv`), linked to line/unit.
-- **Values vs state:** the store is canonical for WORKFLOW STATE (stage status, QC,
-  issues, revisions). Translation VALUES are canonical wherever your build bakes from
-  (the workspace's single source of truth — see the workspace AGENTS.md). They must
-  converge: after any value change, rebuild registers and `--reseed` (or apply the
-  same value live via POST), then verify the line shows the new EN. A value edited
-  only here is not done until it is mirrored back to the build source.
-
-## Provenance rules (enforced in seed)
-
-1. Register values are canonical: `line_register.EN_FINAL` / `JP_TEXT` win over
-   per-line submission rows; no `.strip()` — trailing whitespace is part of the
-   shipped value (byte-exact parity with `release_line_register.value_text`).
-2. Per-line rows are ordered by SUBMISSION number, not file order.
-3. If the last ED row differs from the register final, the line gets a
-   `provenance_note` instead of silently picking one side.
-
-## Homepage design conventions (the standard)
-
-- **Hero metric = FINAL % over in-scope lines**, never all rows: OOS and dead lines
-  are triage outcomes, not unfinished work. A finished project must read 100%.
-- **OOS is an informational footer number** with a `view / re-triage` link to
-  `#/lines?cat=out_of_scope` (reclassification stays possible without touching data
-  files). Dead lines are excluded from all totals, mentioned only parenthetically.
-- **Pipeline = one row per stage with `n / denominator` and %**, plus a semantic tag
-  where the stage is partial by design (e.g. MTL "optional machine baseline"). No
-  funnel widths — a finished project must not look broken.
-- **Attention section collapses to an all-clear state** when every category is zero.
-- Every percentage carries its denominator; no bare %. Type scale: hero ~32px
-  tabular-nums, secondary counts 18–26px, labels 11–12px uppercase.
-
-## API (all JSON; loopback only)
-
-| Method | Path | Purpose |
+| Gate | What it enforces | Where |
 |---|---|---|
-| GET | `/api/health` | liveness + start time |
-| GET | `/api/project` | overview: scope, stage counts, attention lists, open issues |
-| GET | `/api/units` | unit list with per-state-category counts |
-| GET | `/api/unit/{unit_id}` | unit detail (URL-encode `:` as `%3A`) |
-| GET | `/api/line/{line_id}` | line detail: values, stages, revisions, issues, context |
-| GET | `/api/search?q=...&limit=N` | normalized substring search across raw/tr/ed/mtl |
-| GET | `/api/issues` / `/api/issues/{id}` | issue list/detail |
-| GET | `/api/imports` / `/api/imports/{id}/preview` | import staging area |
-| GET | `/api/releases` | catalog/state/patcher hashes + last acceptance run |
+| **G1** | Audit trail is committed: nothing uncommitted/untracked under `project/`, `history/`, `imports/`; every `SUB-*.json` tracked | `harness_check.py` C1/C2 — run at closeout / as pre-commit |
+| **G2** | Seed refuses with an explicit list when register inputs are missing | `server.preflight_seed()` |
+| **G3** | `--reseed` refuses when the store has uncommitted changes; always auto-snapshots `project/`+`history/` to `exports/pre_reseed_<ts>/` before wiping (`--reseed-force` overrides) | `server.main()` |
+| **G4** | Unit-file/index mismatch at boot blocks all POST mutations (409) until reconciled + restart | `server.STORE_INCONSISTENT` |
+| **G5** | Store-vs-SoT-master parity reported on `/api/health` (advisory, never blocks) | `server.parity_report()` |
+| **L6/S4** | PID lockfile (`harness.lock`) — one live server per store; stale locks are taken over; seed/reseed refuse under a live lock | `server.acquire_lock()` |
 
-POST: `/api/line/{id}` (value edits), `/api/qc`, `/api/agent/submit`,
-`/api/issues` (+ `/{id}/status`, `/{id}/link`), `/api/imports/scan`,
-`/api/imports/{id}/apply|reject`, `/api/releases/run_acceptance`
-(runs `management/acceptance_tests.py`, stores result + log).
+`harness_check.py --commit [-m MSG]` commits the audit trail (project/, history/,
+imports/) in one step, then re-checks — submissions should never end up untracked.
 
-POST contracts: `/api/agent/submit` takes `{actor, note, lines:[{line_id, tr?, ed?, raw?, mtl?, base_rev?}]}` and returns `{applied, noop, conflicts, not_found}` — `base_rev` is the line's current `rev` (optimistic concurrency; mismatch = conflict, never applied). `/api/line/{id}` takes `{tr?, ed?, raw?, mtl?, base_rev, actor, note}`.
+## What's inherited from v2.0 (keep)
 
-Frontend routes (hash): `#/project`, `#/units`, `#/unit/:uid`, `#/line/:lid`,
-`#/issues`, `#/imports`, `#/releases`. Global search box is top-right.
+Atomic writes (fsync + `.bak` + replace) · transaction journal with
+interrupted-op detection · optimistic concurrency (`base_rev`) · preview dry-run
+that commits nothing · submission records for accepted **and** rejected changes ·
+lint engine with finding lifecycle (dismiss needs a reason) · reconcile-as-event
+without text revision · roles per field/stage · research-context endpoints that
+report absence instead of fabricating · release manifest = content hashes + QC
+pin + git HEAD · external-change watcher with hot reload · loopback-only.
 
-## Windows notes
+## Generalized vs ikusei (what changed in the fork)
 
-- Unit ids contain `:` (e.g. `scn:Talk_Lv1`) — invalid in filenames; all per-unit
-  files use `unit_filename()` / `unit_revisions_path()` (`:` → `_`).
-- `http.server` sets `SO_REUSEADDR`, which on Windows behaves like REUSEPORT and lets
-  a stale server share the port with a new one (silent shadowing). The startup probe
-  refuses to start while anything answers on the port; kill stale servers first:
+- All project paths config-driven (`harness.config.json` / `$HARNESS_CONFIG`);
+  defaults = template standard tree. No `ver200` literals anywhere.
+- Seed heuristics configurable: `raw_submission_by_surface` map and
+  `scene_artifact_regex` (default `/retrans/([^/]+)/`); without config, the RAW
+  submission is derived from the earliest RAW row in `submission_register`.
+- Project name/game/version come from config, not hardcoded.
+- Frontend title/brand generic.
+- Tests fully hermetic (the two ikusei-repo-touching tests were replaced with a
+  tmp-git-repo equivalent); new gate tests added — 40 total.
+- `run_server.bat` logs to `logs/server.log` (gitignored), no hardcoded paths.
 
-```bat
-powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object {$_.CommandLine -like '*server.py*'} | Stop-Process -Force"
+## Files
+
+```
+harness.config.example.json   config template (copy → harness.config.json)
+harness_check.py              G1 closeout gate + audit-trail auto-commit
+run_server.bat                detached-safe launcher
+app/server.py                 backend (Store, journal, submissions, lint, gates)
+app/git_adapter.py            read-only git interface, path-confined to repo root
+app/lint.py                   lint engine (shared_raw_conflict, duplicate_translation, …)
+app/import_adapters/          csv/tsv/json → normalized rows
+app/frontend/                 index.html, app.js, styles.css
+tests/test_harness.py         40 hermetic tests
 ```

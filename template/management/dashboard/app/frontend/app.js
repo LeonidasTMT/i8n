@@ -1,4 +1,4 @@
-/* Translation project dashboard — frontend (vanilla JS, no build step). */
+/* Translation Harness — frontend (vanilla JS, no build step). */
 "use strict";
 
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -46,9 +46,6 @@ function lineRow(l) {
 /* ------------------------------------------------------------------ project */
 async function viewProject() {
   const p = await api("/project");
-  document.title = `${p.project.name} — Translation Dashboard`;
-  const bn = document.getElementById("brandname");
-  if (bn) bn.textContent = p.project.name;
   const cats = p.attention_counts || {};
   const scope = p.scope || {};
   const inScope = scope.in_scope != null ? scope.in_scope : (cats.final || 0);
@@ -236,6 +233,16 @@ function makeSortable(table) {
 }
 
 /* ------------------------------------------------------------------ line */
+const OPEN_ISSUE = s => !["resolved", "closed_invalid", "closed_duplicate", "closed_accepted"].includes(s);
+function issuePill(i) {
+  return `<a class="pill ${i.status === "reported" ? "needs_revision" : ""}" href="#/issues" data-issue="${esc(i.id)}">${esc(i.id)} · ${esc(i.severity)} · ${esc(i.status)}</a>`;
+}
+let pendingIssue = null;
+function openIssue(id) {
+  if (location.hash.startsWith("#/issues")) { showIssueDetail(id); document.getElementById("issue-detail")?.scrollIntoView({ behavior: "smooth" }); return; }
+  pendingIssue = id;
+  location.hash = "#/issues";
+}
 async function viewLine(lid) {
   const d = await api("/line/" + encodeURIComponent(lid));
   const l = d.line;
@@ -252,6 +259,7 @@ async function viewLine(lid) {
     ${stageChain(l.stages, l.stale)}
     ${scat === "needs_revision" ? `<div class="errmsg">⚠ needs revision — ${esc(swhy)}</div>` : ""}
     ${(l.stale || []).length ? `<div class="errmsg">⚠ stale: ${l.stale.join(", ")}</div>` : ""}
+    ${(d.issues || []).filter(i => OPEN_ISSUE(i.status)).length ? `<div class="errmsg">⚠ open issues on this line: ${(d.issues).filter(i => OPEN_ISSUE(i.status)).map(issuePill).join(" ")}</div>` : ""}
     <table class="kv" style="margin-top:10px"><tbody>
       <tr><td>status</td><td>${esc(l.status)}</td></tr>
       <tr><td>release status</td><td>${esc(l.release_status)} ${l.release_note ? `<span class="note">${esc(l.release_note)}</span>` : ""}</td></tr>
@@ -264,19 +272,31 @@ async function viewLine(lid) {
     <div class="fieldrow"><label>TR (translation)</label><textarea id="edit-tr">${esc(l.tr || "")}</textarea></div>
     <div class="fieldrow"><label>ED (edited final)</label><textarea id="edit-ed">${esc(l.ed || "")}</textarea></div>
     <div class="pager">
+      <button class="btn" id="previewvals">Preview (dry-run)</button>
       <button class="btn primary" id="savevals">Save TR/ED (workflow-checked)</button>
       <button class="btn" id="qc-pass">QC pass</button>
       <button class="btn danger" id="qc-fail">QC fail</button>
     </div>
     <div id="line-msg"></div>
     <h2>Issues on this line</h2>
-    <div>${(d.issues || []).map(i => `<span class="pill ${i.status === "reported" ? "needs_revision" : ""}">${esc(i.id)} · ${esc(i.severity)} · ${esc(i.status)}</span>`).join(" ") || '<span class="okmsg">none</span>'}</div>
+    <div>${(d.issues || []).map(issuePill).join(" ") || '<span class="okmsg">none</span>'}</div>
     <h2>Revisions (${(d.revisions || []).length})</h2>
     <table><thead><tr><th>rev</th><th>stage</th><th>submission</th><th>value (first 80)</th><th>sha10</th><th>note</th></tr></thead><tbody>
       ${(d.revisions || []).map(r => `<tr><td class="mono">${r.rev}</td><td class="stagecell"><b>${esc(r.stage)}</b></td><td class="mono">${esc(r.submission_id || "scene-level")}</td><td class="mono">${esc((r.value || "").slice(0, 80))}</td><td class="mono">${esc(r.sha10 || "")}</td><td class="note">${esc(r.note || "")}</td></tr>`).join("")}
     </tbody></table>
   `;
+  $$("#main .pill[data-issue]").forEach(a => a.onclick = e => { e.preventDefault(); openIssue(a.dataset.issue); });
   const save = POST(`/line/${encodeURIComponent(lid)}`);
+  $("#previewvals").onclick = async () => {
+    try {
+      const r = await POST(`/line/${encodeURIComponent(lid)}/preview`)({ tr: $("#edit-tr").value, ed: $("#edit-ed").value, base_rev: l.rev, actor: "dashboard-user" });
+      $("#line-msg").innerHTML = `
+        <span class="note">dry-run — nothing saved.</span>
+        status: <b>${esc(r.status)}</b> · rev ${l.rev} → <b class="mono">${r.rev_after}</b><br>
+        ${(r.effects || []).map(esc).join("<br>") || "no workflow effects"}
+        ${r.status === "noop" ? " — no changes to apply." : ""}`;
+    } catch (e) { $("#line-msg").innerHTML = `<span class="errmsg">${esc(e.message)}</span>`; }
+  };
   $("#savevals").onclick = async () => {
     const body = { tr: $("#edit-tr").value, ed: $("#edit-ed").value, base_rev: l.rev, actor: "dashboard-user" };
     try {
@@ -319,6 +339,7 @@ async function viewIssues() {
       </tr>`).join("")}
     </tbody></table>
     <div id="issue-detail"></div>`;
+  if (pendingIssue) { const id = pendingIssue; pendingIssue = null; showIssueDetail(id); document.getElementById("issue-detail")?.scrollIntoView({ behavior: "smooth" }); }
   $("#newissue-btn").onclick = async () => {
     const desc = $("#newissue-desc").value.trim();
     if (!desc) return;
@@ -330,6 +351,7 @@ async function viewIssues() {
   };
   $$("#main tr[data-iss]").forEach(tr => tr.onclick = () => showIssueDetail(tr.dataset.iss));
 }
+
 async function showIssueDetail(id) {
   const i = await api("/issues/" + encodeURIComponent(id));
   const box = $("#issue-detail");
@@ -432,6 +454,235 @@ async function viewReleases() {
   };
 }
 
+/* --------------------------------------------------------- submissions */
+async function viewSubmissions() {
+  const d = await api("/submissions?limit=200");
+  main.innerHTML = `
+    <h1>Submissions (§3.7)</h1>
+    <p class="note">Every accepted change — manual, agent, QC or import — lands in a submission record.
+      Rejected/conflicted attempts are kept as evidence (status=rejected), never silently dropped.</p>
+    <div class="filterbar">
+      <select id="sub-status"><option value="">all (${d.total})</option><option>accepted</option><option>rejected</option></select>
+    </div>
+    <table id="subs-table"><thead><tr>
+      <th>ID</th><th>Stage</th><th>Actor</th><th>Status</th><th>Validation</th>
+      <th data-sort="lines" data-num="1">Lines</th><th>Source rev (git)</th><th>ts</th>
+    </tr></thead><tbody id="subs-body"></tbody></table>
+    <div id="sub-detail"></div>`;
+  function render() {
+    const st = $("#sub-status").value;
+    const subs = d.submissions.filter(s => !st || s.status === st);
+    $("#subs-body").innerHTML = subs.map(s => `
+      <tr data-sid="${esc(s.submission_id)}" data-v-lines="${(s.affected_lines || []).length}" style="cursor:pointer">
+        <td class="mono">${esc(s.submission_id)}</td>
+        <td class="mono">${esc(s.stage)}</td>
+        <td>${esc(s.actor)}</td>
+        <td><span class="pill ${s.status === "accepted" ? "final" : s.status === "rejected" ? "needs_revision" : ""}">${esc(s.status)}</span></td>
+        <td class="mono note">${esc(s.validation_status || "")}</td>
+        <td>${(s.affected_lines || []).length}</td>
+        <td class="mono note">${esc((s.source_revision || "").slice(0, 12))}</td>
+        <td class="note mono">${esc(s.ts || "")}</td>
+      </tr>`).join("") || `<tr><td colspan=8 class="muted">no submissions yet</td></tr>`;
+    $$("#subs-body tr[data-sid]").forEach(tr => tr.onclick = () => showSubDetail(tr.dataset.sid));
+  }
+  $("#sub-status").onchange = render;
+  render();
+}
+async function showSubDetail(sid) {
+  const s = await api("/submissions/" + encodeURIComponent(sid));
+  const box = $("#sub-detail");
+  if (!box) return;
+  box.innerHTML = `
+    <h2>${esc(s.submission_id)} — ${esc(s.status)}</h2>
+    <table class="kv"><tbody>
+      <tr><td>stage</td><td class="mono">${esc(s.stage)}</td></tr>
+      <tr><td>actor</td><td>${esc(s.actor)}</td></tr>
+      <tr><td>note</td><td>${esc(s.note || "")}</td></tr>
+      ${s.based_on ? `<tr><td>based on</td><td class="mono">${esc(s.based_on)}</td></tr>` : ""}
+      ${s.artifact_ref ? `<tr><td>artifact</td><td class="mono">${esc(s.artifact_ref)}</td></tr>` : ""}
+      <tr><td>source revision (git)</td><td class="mono">${esc(s.source_revision || "n/a")}</td></tr>
+    </tbody></table>
+    <h3>Affected lines (${(s.affected_lines || []).length})</h3>
+    <table><thead><tr><th>line</th><th>effects</th></tr></thead><tbody>
+      ${(s.affected_lines || []).map(lid => `
+        <tr><td class="mono"><a href="#/line/${esc(lid)}">${esc(lid)}</a></td>
+        <td class="note">${((s.line_effects || {})[lid] || []).map(esc).join("<br>")}</td></tr>`).join("")}
+    </tbody></table>`;
+  box.scrollIntoView({ behavior: "smooth" });
+}
+
+/* ------------------------------------------------------------ lint */
+async function viewLint() {
+  const d = await api("/lint?status=all&limit=20000");
+  const sum = d.summary || {};
+  main.innerHTML = `
+    <h1>Lint findings (§10)</h1>
+    <div class="card hero" style="max-width:520px">
+      <div class="hero-top"><div><span class="hero-num">${sum.open || 0}</span><span class="hero-den"> open findings</span></div></div>
+      <div class="lbl">by severity: ${(sum.by_severity ? Object.entries(sum.by_severity).map(([k, v]) => `${esc(k)} ${v}`).join(" · ") : "—")}</div>
+    </div>
+    <h2>Open by rule</h2>
+    <p>${(sum.by_rule ? Object.entries(sum.by_rule).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span class="pill awaiting_qc">${esc(k)}: ${v}</span>`).join(" ") : "<span class='okmsg'>none</span>")}</p>
+    <div class="filterbar">
+      <select id="lf-status"><option selected>open</option><option>dismissed</option><option>resolved</option><option>superseded</option><option value="all">all</option></select>
+      <select id="lf-sev"><option value="">any severity</option><option>error</option><option>warning</option><option>info</option></select>
+      <input type="text" id="lf-rule" placeholder="filter rule…">
+      <select id="lf-sort"><option value="">newest first</option><option value="ratio-desc">multiple ↓ (biggest first)</option><option value="ratio-asc">multiple ↑ (smallest first)</option></select>
+      <input type="number" id="lf-minratio" step="0.1" min="0" placeholder="min multiple ≥ (e.g. 3)">
+      <button class="btn primary" id="lint-run">Run project lint</button>
+    </div>
+    <div id="lint-msg"></div>
+    <table><thead><tr><th>ID</th><th>Rule</th><th>Severity</th><th>Status</th><th>Line / Unit</th><th>RAW</th><th>TL (TR/ED)</th><th>Detail</th></tr></thead>
+    <tbody id="lf-body"></tbody></table>
+    <p><button class="btn" id="lf-more-btn" style="display:none">show next 200</button> <span id="lf-range" class="note"></span></p>`;
+  const PAGE = 200;
+  let offset = 0;
+  function filtered() {
+    const st = $("#lf-status").value, sev = $("#lf-sev").value, rq = $("#lf-rule").value.trim().toLowerCase();
+    const minr = parseFloat($("#lf-minratio").value);
+    let items = d.findings.filter(f =>
+      (st === "all" || f.status === st)
+      && (!sev || f.severity === sev)
+      && (!rq || (f.rule || "").toLowerCase().includes(rq)));
+    if (!isNaN(minr)) items = items.filter(f => f.ratio != null && f.ratio >= minr);
+    const sort = $("#lf-sort").value;
+    if (sort) {
+      items = [...items].sort((a, b) => {
+        const ra = a.ratio, rb = b.ratio;
+        if (ra == null && rb == null) return 0;
+        if (ra == null) return 1;   // no-ratio findings always last
+        if (rb == null) return -1;
+        return sort === "ratio-desc" ? rb - ra : ra - rb;
+      });
+    }
+    return items;
+  }
+  function render() {
+    const items = filtered();
+    const page = items.slice(offset, offset + PAGE);
+    $("#lf-body").innerHTML = page.map(f => {
+      const rawTxt = f.raw || (f.values && f.values[0] ? f.values[0].raw : "");
+      const tlTxt = f.tr || f.ed || "";
+      return `
+      <tr data-lfid="${esc(f.id)}">
+        <td class="mono">${esc(f.id)}</td>
+        <td class="mono">${esc(f.rule)}</td>
+        <td><span class="issue-sev ${esc(f.severity)}">${esc(f.severity)}</span></td>
+        <td><span class="pill ${f.status === "open" ? "awaiting_qc" : "final"}">${esc(f.status)}</span></td>
+        <td class="mono">${f.line_id ? `<a href="#/line/${esc(f.line_id)}">${esc(f.line_id)}</a>` : ""}${f.unit_id ? ` <span class="note">${esc(f.unit_id)}</span>` : ""}</td>
+        <td class="mono" style="max-width:300px;overflow-wrap:anywhere">${esc(rawTxt)}</td>
+        <td class="mono" style="max-width:300px;overflow-wrap:anywhere">${tlTxt ? esc(tlTxt) + (f.ratio != null ? ` <span class="note">${f.ratio}×</span>` : "") : ""}</td>
+        <td>${esc((f.detail || "").slice(0, 120))}
+          ${f.values && f.values.length ? `<div class="note mono">${f.values.slice(0, 4).map(v => `${esc(v.raw)} → ${v.lines.length} line(s)`).join(" · ")}</div>` : ""}
+          ${f.dismiss_reason ? `<div class="note">dismissed: ${esc(f.dismiss_reason)}</div>` : ""}
+          ${f.resolution_note ? `<div class="note">resolved: ${esc(f.resolution_note)}</div>` : ""}
+          ${f.promoted_issue ? `<div class="note">promoted → <a href="#/issues">${esc(f.promoted_issue)}</a></div>` : ""}
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan=8 class="muted">no findings match</td></tr>`;
+    $("#lf-range").textContent = items.length ? `${offset + 1}–${Math.min(offset + PAGE, items.length)} of ${items.length}` : "";
+    $("#lf-more-btn").style.display = offset + PAGE < items.length ? "" : "none";
+    $$("#lf-body tr[data-lfid]").forEach(tr => {
+      const fid = tr.dataset.lfid;
+      const f = d.findings.find(x => x.id === fid);
+      if (f.status === "open") {
+        const btns = document.createElement("div");
+        btns.innerHTML = `<button class="btn" data-act="dismiss">Dismiss</button> <button class="btn" data-act="resolve">Resolve</button> <button class="btn" data-act="promote">Promote to issue</button>`;
+        const td = tr.children[7];
+        td.appendChild(btns);
+        btns.querySelector('[data-act="dismiss"]').onclick = async () => {
+          const reason = prompt("Dismissal requires a reason (§10.8):", "false positive — ");
+          if (!reason || !reason.trim()) return;
+          try { await POST(`/lint/${fid}/dismiss`)({ reason: reason.trim(), actor: "dashboard-user" }); viewLint(); } catch (e) { $("#lint-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; } };
+        btns.querySelector('[data-act="resolve"]').onclick = async () => {
+          const note = prompt("Resolution note (how was this fixed?):", "");
+          if (note === null) return;
+          try { await POST(`/lint/${fid}/resolve`)({ note: note || "manually resolved", actor: "dashboard-user" }); viewLint(); } catch (e) { $("#lint-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; } };
+        btns.querySelector('[data-act="promote"]').onclick = async () => {
+          try {
+            const r = await POST(`/lint/${fid}/promote`)({ actor: "dashboard-user", description: `Lint finding ${fid} (${f.rule}): ${(f.detail || "").slice(0, 200)}` });
+            $("#lint-msg").innerHTML = `<span class="okmsg">promoted → <a href="#/issues">${esc(r.issue_id)}</a></span>`;
+          } catch (e) { $("#lint-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; }
+        };
+      }
+    });
+  }
+  ["#lf-status", "#lf-sev", "#lf-rule", "#lf-sort", "#lf-minratio"].forEach(s => {
+    const el = $(s);
+    const reset = () => { offset = 0; render(); };
+    el.onchange = reset; el.oninput = reset;
+  });
+  $("#lf-more-btn").onclick = () => { offset += PAGE; render(); };
+  $("#lint-run").onclick = async () => {
+    try {
+      const r = await POST("/lint/run")({ scope: "project", actor: "dashboard-user" });
+      $("#lint-msg").innerHTML = `<span class="okmsg">lint run: ${r.new ? `+${r.new.length} new` : "no new findings"}, open after: ${r.open_after}</span>`;
+      viewLint();
+    } catch (e) { $("#lint-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; }
+  };
+  render();
+}
+
+/* -------------------------------------------------------------- git */
+async function viewGit() {
+  const [st, head] = await Promise.all([api("/git/status"), api("/git/commit")]);
+  main.innerHTML = `
+    <h1>Git status (§5.2 / §5.5)</h1>
+    <div class="card hero" style="max-width:640px">
+      <table class="kv"><tbody>
+        <tr><td>branch</td><td class="mono">${esc(st.branch || "(detached)")}</td></tr>
+        <tr><td>HEAD</td><td class="mono">${esc(head.sha)} <span class="note">${esc(head.subject)}</span></td></tr>
+        <tr><td>working tree</td><td>${st.clean ? '<span class="okmsg">clean</span>' : `<span class="errmsg">dirty — ${st.staged_files.length} staged, ${st.unstaged_files.length} unstaged, ${st.untracked_files.length} untracked</span>`}</td></tr>
+        ${(st.ahead != null || st.behind != null) ? `<tr><td>upstream</td><td class="mono">ahead ${st.ahead ?? "?"} / behind ${st.behind ?? "?"}</td></tr>` : ""}
+      </tbody></table>
+    </div>
+    <h2>HEAD integrity (§5.5)</h2>
+    <div class="pager">
+      <button class="btn primary" id="verify-head">Verify HEAD commit</button>
+      <input type="text" id="sub-commit-in" placeholder="SUB-XXX-NNN" style="width:180px">
+      <button class="btn" id="sub-commit-btn">Find submission commit</button>
+    </div>
+    <div id="git-msg"></div>
+    ${!st.clean ? `
+    <h2>Working tree (first 50 of each)</h2>
+    <table class="kv"><tbody>
+      <tr><td>staged</td><td class="mono">${st.staged_files.slice(0, 50).map(esc).join("<br>") || "—"}</td></tr>
+      <tr><td>unstaged</td><td class="mono">${st.unstaged_files.slice(0, 50).map(esc).join("<br>") || "—"}</td></tr>
+      <tr><td>untracked</td><td class="mono">${st.untracked_files.slice(0, 50).map(esc).join("<br>") || "—"}</td></tr>
+    </tbody></table>` : ""}
+    <h2>Store integrity (§5.6)</h2>
+    <div class="pager"><button class="btn" id="store-verify">Verify store vs unit files</button></div>
+    <div id="store-msg"></div>
+    <h2>Recent commits (repo)</h2>
+    <table><thead><tr><th>sha</th><th>author</th><th>date</th><th>subject</th></tr></thead><tbody id="gitlog"></tbody></table>`;
+  const hist = await api("/git/history?limit=15").catch(() => ({ commits: [] }));
+  $("#gitlog").innerHTML = (hist.commits || []).map(c => `
+    <tr><td class="mono">${esc(c.sha.slice(0, 12))}</td><td>${esc(c.author)}</td><td class="note mono">${esc(c.date)}</td><td>${esc(c.subject)}</td></tr>`).join("") || `<tr><td colspan=4 class="muted">none</td></tr>`;
+  $("#verify-head").onclick = async () => {
+    try {
+      const r = await api("/git/verify?sha=" + encodeURIComponent(head.sha));
+      $("#git-msg").innerHTML = r.verified ? '<span class="okmsg">HEAD verified — commit object intact</span>' : `<span class="errmsg">HEAD NOT verifiable: ${esc(r.error || "")}</span>`;
+    } catch (e) { $("#git-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; }
+  };
+  $("#sub-commit-btn").onclick = async () => {
+    const sub = $("#sub-commit-in").value.trim();
+    if (!sub) return;
+    try {
+      const r = await api("/git/submission_commit?sub=" + encodeURIComponent(sub));
+      $("#git-msg").innerHTML = r.commit ? `<span class="okmsg">${esc(sub)} → commit <b class="mono">${esc(r.commit.sha.slice(0, 12))}</b> (${esc(r.commit.subject)})</span>` : `<span class="note">no commit found for ${esc(sub)}</span>`;
+    } catch (e) { $("#git-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; }
+  };
+  $("#store-verify").onclick = async () => {
+    try {
+      const r = await api("/store/verify");
+      const bad = (r.units || []).filter(u => u.status !== "ok");
+      $("#store-msg").innerHTML = r.ok
+        ? `<span class="okmsg">store consistent — ${r.units.length} units checked</span>`
+        : `<span class="errmsg">${bad.length} unit(s) changed on disk since load: ${bad.map(u => esc(u.unit_id)).join(", ")} — watcher auto-syncs (no restart needed)</span>`;
+    } catch (e) { $("#store-msg").innerHTML = `<span class=\"errmsg\">${esc(e.message)}</span>`; }
+  };
+}
+
 /* --------------------------------------------------------------- router */
 const routes = [
   [/^#\/unit\/(.+)$/, viewUnit],
@@ -444,7 +695,7 @@ async function route() {
     if (m) { try { await fn(decodeURIComponent(m[1])); } catch (e) { main.innerHTML = `<div class="errmsg">${esc(e.message)}</div>`; } return; }
   }
   const page = h.replace(/^#\//, "").split("?")[0];
-  const views = { project: viewProject, units: viewUnits, lines: viewLines, issues: viewIssues, imports: viewImports, releases: viewReleases };
+  const views = { project: viewProject, units: viewUnits, lines: viewLines, issues: viewIssues, imports: viewImports, releases: viewReleases, submissions: viewSubmissions, lint: viewLint, git: viewGit };
   try { await (views[page] || viewProject)(); } catch (e) { main.innerHTML = `<div class="errmsg">${esc(e.message)}</div>`; }
   $$("#mainnav a").forEach(a => a.classList.toggle("active", "#" + a.dataset.nav === h.split("?")[0].replace(/^#/, "#") || "/" + a.dataset.nav === "/" + page));
 }
@@ -467,6 +718,25 @@ gs.addEventListener("keydown", async (ev) => {
   } catch (e) { console.error(e); }
 });
 document.addEventListener("click", e => { if (!e.target.closest(".searchbox")) $("#searchresults").classList.add("hidden"); });
+
+/* --------------------------------------------------- live refresh (no restarts) */
+let _stateRev = null;
+async function pollHealth() {
+  if (pollHealth._busy) return;
+  pollHealth._busy = true;
+  try {
+    const h = await api("/health");
+    if (_stateRev === null) { _stateRev = h.state_rev; }
+    else if (h.state_rev !== _stateRev) {
+      _stateRev = h.state_rev;
+      const ae = document.activeElement;
+      // never re-render under a focused form control — would destroy input
+      if (!ae || !/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) route();
+    }
+  } catch (e) { /* server restarting — retry next tick */ }
+  finally { pollHealth._busy = false; }
+}
+setInterval(pollHealth, 5000);
 
 window.addEventListener("hashchange", route);
 route();

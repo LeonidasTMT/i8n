@@ -18,6 +18,13 @@ contract (`01. docs/WORKSPACE.md`) and the translation doctrine
 Standard tree — see `template` README in the i8n library for the table; each
 area has its own README here.
 
+`management/dashboard/` carries the Translation Harness (canonical copy:
+`i8n/harness/`). Seed once (`python app/server.py --seed` — G2 preflight checks
+the registers), and run `python harness_check.py` at every closeout: it fails on
+uncommitted/untracked audit-trail files under `project/`, `history/`, `imports/`
+(G1) and can commit them (`--commit`). Never wipe the store with `--reseed`
+without it passing (G3 guard is built into the server).
+
 ## Current state
 
 <one line: what stage, last verified date, acceptance result>

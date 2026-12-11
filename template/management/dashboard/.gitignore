@@ -1,0 +1,12 @@
+# Runtime byproducts only — safe in BOTH the library copy and real workspaces.
+# NOTE: project/, history/, imports/, exports/, releases/ contents ARE committed
+# in real workspaces (the audit trail; see harness_check.py C1/C2). Never ignore them.
+logs/
+*.log
+harness.lock
+__pycache__/
+*.pyc
+*.tmp
+project/**/*.bak
+project/*.bak
+imports/*.bak

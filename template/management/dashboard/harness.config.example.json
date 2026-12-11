@@ -1,0 +1,24 @@
+{
+  "_comment": "Translation Harness project config. Every key is optional; defaults follow the i8n workspace template standard tree. Paths are absolute, or relative to workspace_root. Copy this file to harness.config.json and fill in.",
+  "project_name": "<GAME> JP→EN",
+  "game": "<game key>",
+  "game_version": "",
+  "workspace_root": "",
+  "port": 8377,
+  "registers_dir": "management/project_registers",
+  "catalog_path": "04. translations/catalog/latest/en_catalog.json",
+  "state_dir": "state",
+  "patcher_dir": "05. patcher",
+  "acceptance_script": "management/acceptance_tests.py",
+  "master_tsv": "04. translations/master/lines.tsv",
+  "dict_json": "04. translations/master/dict.json",
+  "source_registry_csv": "02. research/sources/source_registry.csv",
+  "research_docs": {
+    "style": "TRANSLATOR_BIBLE.md",
+    "decisions": "LESSONS.md",
+    "structure": "02. research/GAME_STRUCTURE.md",
+    "glossary": "04. translations/glossary.md"
+  },
+  "raw_submission_by_surface": {},
+  "scene_artifact_regex": "/retrans/([^/]+)/"
+}
