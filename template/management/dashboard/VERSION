@@ -1,1 +1,1 @@
-2.2 (2026-12-11) — G6 drift gate, C5 scoped write contract, harness.py one-command entry, regenerate-only build contract
+2.3 (2026-12-11) — G7 stage-order enforcement (ED requires TR), `harness.py next` anti-skip oracle

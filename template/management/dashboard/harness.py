@@ -2,11 +2,16 @@
 """Translation Harness — ONE command for agents. No step 1/2/3 rituals.
 
     python harness.py up        seed if needed + start the server in the background
+    python harness.py next      WHAT SHOULD I DO? — one ordered list of allowed next actions
     python harness.py status    is it up? health, line counts, drift state
     python harness.py check     closeout gate (harness_check) + scope option
     python harness.py commit    commit the audit trail (then re-check)
     python harness.py down      stop the server
     python harness.py test      run the test suite
+
+Order is enforced, not remembered: `next` tells the agent the only legal moves;
+out-of-order operations (ED before TR, builds on dirty trail, unseeded edits)
+are refused loudly by the gates (G4/G6/G7) instead of silently corrupting data.
 
 Everything an agent needs is here; `up` is idempotent (safe to call any time).
 Config: harness.config.json (optional; see harness.config.example.json).
@@ -129,6 +134,45 @@ def cmd_down(_args):
     return 0
 
 
+def cmd_next(_args):
+    """The anti-skip oracle: prints the ordered list of legal next actions."""
+    import harness_check as hc
+    steps = []
+    if not (ROOT / "project" / "project.json").exists():
+        steps.append("python harness.py up        (first run: seeds the store, starts the server)")
+        for i, s in enumerate(steps, 1):
+            print(f"{i}. {s}")
+        return 0
+    h = _health()
+    if not h:
+        steps.append("python harness.py up        (server is down)")
+    dirty = hc.check_c1()
+    if not dirty["ok"]:
+        steps.append("python harness.py commit    (audit trail has uncommitted/untracked changes)")
+    if h:
+        if h.get("store_inconsistent"):
+            steps.append("repair the unit/index mismatch shown at boot, then: harness.py down && up")
+        if h.get("interrupted_ops"):
+            steps.append(f"inspect {h['interrupted_ops']} interrupted journal op(s): history/transactions/journal.jsonl")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{_port()}/api/lint?status=open", timeout=5) as r:
+                lj = json.load(r)
+            n = len(lj.get("findings", [])) if isinstance(lj, dict) else len(lj)
+            if n:
+                steps.append(f"review {n} open lint finding(s): dashboard #/lint (dismiss-with-reason or resolve)")
+        except Exception:
+            pass
+        p = h.get("parity") or {}
+        if p.get("available") and p.get("divergent"):
+            steps.append(f"parity: {p['divergent']} line(s) diverge from the SoT master — reconcile before release")
+    if not steps:
+        steps.append("nothing blocking — do the translation work in the dashboard/API (stage order "
+                     "is enforced: TR before ED), then: python harness.py check")
+    for i, s in enumerate(steps, 1):
+        print(f"{i}. {s}")
+    return 0
+
+
 def cmd_status(_args):
     h = _health()
     if not h:
@@ -168,6 +212,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("up").set_defaults(fn=cmd_up)
+    sub.add_parser("next").set_defaults(fn=cmd_next)
     sub.add_parser("down").set_defaults(fn=cmd_down)
     sub.add_parser("status").set_defaults(fn=cmd_status)
     p = sub.add_parser("check"); p.add_argument("--scope"); p.set_defaults(fn=cmd_check)

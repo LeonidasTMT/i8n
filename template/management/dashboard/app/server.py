@@ -125,6 +125,7 @@ LOCK = threading.RLock()
 STORE_INCONSISTENT = False   # unit-file/index mismatch at boot blocks mutations (G4)
 LOCK_FILE = DASH_ROOT / "harness.lock"
 DRIFT_GATE = bool(_cfg.get("drift_gate", True))   # G6: dirty audit trail blocks lint/build/export
+STAGE_ORDER = bool(_cfg.get("stage_order", True))  # G7: per-line stage order enforced on edits
 
 # Registers required by seed_project(); preflight reports missing ones loudly
 # instead of dying in CSV parsing (G2).
@@ -901,6 +902,24 @@ def apply_line_change(store, line_id, fields, actor, note="", base_rev=None,
     if not changes and not meta_only:
         return {"status": "noop", "line_id": line_id, "rev": line["rev"],
                 "effects": ["no-op: submitted values identical; no revision created"]}
+
+    # G7 stage-order gate: ED before TR breaks the RAW→MTL→TR→ED provenance chain.
+    # Refused loudly (and recorded as a rejected submission) so a skipped step can
+    # never silently corrupt the line. Config: stage_order=false disables.
+    if STAGE_ORDER and "ed" in changes \
+            and not (line.get("tr") or "").strip() and not (line.get("ed") or "").strip():
+        msg = ("stage order (G7): ED requires a TR value on this line — translate first, "
+               "then edit; out-of-order edits break the RAW→MTL→TR→ED chain")
+        if submission_id:
+            _submission_add_line(store, submission_id, line_id, ok=False,
+                                 effects=["rejected: " + msg])
+            return {"status": "rejected", "line_id": line_id, "error": msg}
+        sub = create_submission(store, stage="ED", actor=actor, note=note,
+                                status="rejected", validation_status="stage_order")
+        _submission_add_line(store, sub["submission_id"], line_id, ok=False,
+                             effects=["rejected: " + msg])
+        return {"status": "rejected", "line_id": line_id, "error": msg,
+                "submission_id": sub["submission_id"]}
 
     unit = store.units[unit_id]
     rev_before = line["rev"]

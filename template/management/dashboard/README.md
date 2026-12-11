@@ -60,12 +60,23 @@ stay canonical in the SoT master (`master_tsv`). `parity_report` (in
 `harness_check.py --commit [-m MSG]` commits the audit trail (project/, history/,
 imports/) in one step, then re-checks — submissions should never end up untracked.
 
-## One command for agents
+## One command for agents — and order that enforces itself
 
 `python harness.py up` is the whole onboarding: seeds if needed, starts the server
-in the background, prints the URL. `status` / `check` / `commit` / `down` / `test`
-wrap the rest. No step-1-2-3 rituals — an agent should never have to remember an
-ordering.
+in the background, prints the URL. **`python harness.py next` is the anti-skip
+oracle**: it prints the ordered list of legal next actions (commit dirty trail →
+fix inconsistencies → resolve lint → translate/edit → check), so an agent never
+has to remember a pipeline — it asks. `status` / `check` / `commit` / `down` /
+`test` wrap the rest.
+
+Skipping or reordering is *structurally* refused, not just discouraged:
+
+- **G7 stage order** — ED on a line with no TR value is rejected loudly and
+  recorded as a rejected submission (auditable); the RAW→MTL→TR→ED chain can't
+  be punched through (`stage_order: false` in config disables).
+- **G6 drift** — builds/lint/export refuse on an uncommitted audit trail.
+- **G4 integrity** — mutations blocked on a broken store.
+- **G2/G3** — seed refuses without registers; reseed refuses without a snapshot.
 
 ## Regenerate-only builds (project-side contract)
 

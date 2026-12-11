@@ -740,3 +740,30 @@ def test_scope_write_contract(tmp_path, monkeypatch):
     assert r["outside_scope"] == ["04. translations/master/lines.tsv"]
     r2 = harness_check.check_scope(["work/**", "exports/**", "04. translations/**"])
     assert r2["ok"]
+
+
+def test_stage_order_g7_ed_requires_tr(tmpstore, monkeypatch):
+    """G7: ED on a line with no TR value is refused loudly + recorded as rejected."""
+    monkeypatch.setattr(server, "STAGE_ORDER", True)
+    unit = tmpstore.units["U-TEST"]
+    line = mk_line("LN-T-D", raw="未翻訳", tr=None, ed=None)
+    unit["lines"]["LN-T-D"] = line
+    unit["line_order"].append("LN-T-D")
+    tmpstore.line_index["LN-T-D"] = ("U-TEST", line)
+    res = server.apply_line_change(tmpstore, "LN-T-D", {"ed": "Too early."}, actor="t")
+    assert res["status"] == "rejected" and "TR" in res["error"]
+    assert line.get("ed") is None  # nothing mutated
+    assert res.get("submission_id")  # rejection is auditable (§3.7)
+    # TR first, then ED goes through
+    res2 = server.apply_line_change(tmpstore, "LN-T-D", {"tr": " untranslated "}, actor="t")
+    assert res2["status"] == "applied"
+    res3 = server.apply_line_change(tmpstore, "LN-T-D", {"ed": "Fine."}, actor="t")
+    assert res3["status"] == "applied"
+    # config off → old behavior
+    monkeypatch.setattr(server, "STAGE_ORDER", False)
+    line2 = mk_line("LN-T-E", raw="x", tr=None, ed=None)
+    unit["lines"]["LN-T-E"] = line2
+    unit["line_order"].append("LN-T-E")
+    tmpstore.line_index["LN-T-E"] = ("U-TEST", line2)
+    res4 = server.apply_line_change(tmpstore, "LN-T-E", {"ed": "ok"}, actor="t")
+    assert res4["status"] == "applied"
