@@ -24,6 +24,16 @@ don't repeat. "Look out for" items are general JP→EN traps.
       cap; speaker labels still on their own line.
 - [ ] **Re-extract what you built** and verify from disk after copying to the
       game dir (not just the build output).
+- [ ] **Coverage measured against rendered output, not unit count.** "N/N
+      lines translated" only proves the *extracted* lines were applied. After
+      building, scan the rendered files for JP leftovers and assert the only
+      remainder is deliberate (debug/comments) — extractors silently skip whole
+      line types (see Lessons 12-13).
+- [ ] **JP-leftover scan runs on the installed patch and avoids two blind
+      spots:** strip trailing `//` comments (JP there isn't player-visible), and
+      never skip `*`-prefixed lines — KAG label display names (`*label|Name`)
+      start with `*` but are player-visible. Scan story `.txt` too, not just
+      `.tjs`/`.ks`.
 
 ## Build/verification discipline
 
@@ -100,6 +110,33 @@ don't repeat. "Look out for" items are general JP→EN traps.
     either rewrite the exact strings in the save's UTF-16LE TJS stream (see
     WORKFLOW §8) or document that old saves keep old names until re-saved.
 
+12. **"100% translated" was true of the units, not the files.** Units built by
+   extraction translate the lines you extracted; line types the extractor skipped
+   stay JP with no error. On Ura Akiba the dashboard read "2326/2326 (100%)"
+   while ~282 player-visible lines had never been extracted: 274 inline
+   `[emb exp="sf.name"] は…` prose lines, 5 choice options (`１．…`), 3 `[big]`
+   lines. Rule: never trust a line count — measure coverage with a JP-leftover
+   scan of the **rendered** patch. An extractor that skips "tag lines" misses
+   tag+prose hybrids (`[emb …]` + prose on one line): a line starting with `[`
+   is not automatically non-prose.
+
+13. **Hand-typed JP RAW drifts even when you think you have the characters.**
+   Word-level swaps survive careful typing and unicode escapes: 戻り typed as
+   戻し, and a label RAW truncated from `*_05|公園にて` to `*_05|公園`. The
+   truncated one is worse than a NO-MATCH — it's a *prefix* of the source line,
+   so the replace matches and emits half-JP ("Parkにて"). Rule: never hand-type
+   RAW. Extract the exact source bytes (by line index or pattern match), hand-
+   type only the ASCII English TR, and assert every RAW is present in its source
+   before building.
+
+14. **Prove a file is reachable before translating it.** Grep for load references
+   (`[call storage=`, `[jump storage=`, `KAGLoadScript`, `useArchive`). Dead
+   files exist — scenario scripts that reference storage absent from the game, or
+   whose only caller is commented out (`;//[call storage="…"]`). Translating them
+   is wasted effort; confirm reachability during inventory (WORKFLOW §1). If a
+   sibling fully-translated game's `patch.xp3` exists, diff its entry list to
+   spot `system/*.tjs` UI files you forgot to shadow.
+
 ## Mistakes actually made (and the fix that stuck)
 
 - **Misread codepoints by eye** → fixed by dumping exact codepoints + `\u` escapes.
@@ -122,6 +159,18 @@ don't repeat. "Look out for" items are general JP→EN traps.
   every declared length/checksum, update them all, verify by parsing exactly the
   way the loader does, and boot-test the game (startup exceptions land in
   `savedata/krkr.console.log`).
+
+- **Hand-typed a JP RAW and it drifted despite codepoint care** — a verb okurigana
+  came out as a near-homograph (modori→modoshi), and a truncated label RAW matched
+  as a prefix and shipped half-JP output. Rule: extract RAW from source bytes;
+  hand-type only the English (Lessons 12-13).
+- **Reported "100% translated" from a unit line count** while ~282 player-visible
+  lines had never been extracted. Rule: coverage = JP-leftover scan of the
+  rendered output, not a count of unit lines (Lesson 12).
+- **JP-leftover scanner had blind spots** — it skipped `*` lines (missing
+  untranslated label display names) and flagged JP inside `//` comments (false
+  positives). Rule: scan the installed patch, strip comments, keep `*` label
+  lines in scope.
 
 ## General JP→EN "look out for" traps
 

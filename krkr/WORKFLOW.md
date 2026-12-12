@@ -24,6 +24,15 @@ Inventory questions to answer before translating anything:
 - Which story files exist (count them — you'll assert the count later)?
 - Are there scenario `.ks` that show visible UI (title, menus, CG mode…)?
 - Is there a `system/` tree whose files we'd shadow at root level?
+- Is each candidate file actually **reachable**? Grep for load references
+  (`[call storage=`, `[jump storage=`, `KAGLoadScript`, `useArchive`) — dead
+  scenario scripts exist (they reference storage absent from the game, or their
+  only caller is commented out `;//[call storage="…"]`). Don't translate
+  unreachable files.
+- If a sibling fully-translated game's `patch.xp3` exists, **diff its entry list**
+  against yours — a ready-made model for which `system/*.tjs` UI files a complete
+  patch must shadow (this is how Config/HistoryLayer/MainWindow/YesNoDialog were
+  caught missing on Ura Akiba).
 
 Where player-visible strings live in a KAG game (check all of these, not just story files):
 - `system/Menus.tjs` — every menu-bar caption (`KAGMenuItem(this, "…(&X)", …)`),
@@ -75,6 +84,15 @@ Rules that make this safe:
   any ambiguous punctuation (corner brackets `「」`, fullwidth `？ 。 －`, etc.)
   and build the `old` string from those, using `\uXXXX` escapes where you can't
   type it reliably. See [ENCODING.md](ENCODING.md).
+- **Extract the `old` string from the source — don't type it.** Even unicode
+  escapes drift at the word level (an okurigana swapped for a homograph), and a
+  truncated RAW is worse: a label RAW cut to a *prefix* of the source line still
+  matches and emits half-JP output. Read the exact bytes by line index or pattern;
+  hand-type only the ASCII English `new`; assert every `old` is present in its
+  target before building. A unit applied to several files (e.g. name-entry shared
+  by `_name.ks`+`_fename.ks`) will NO-MATCH the *other* file's lines — classify
+  each NO-MATCH as expected (cross-file / label-only) vs real drift, and review
+  every one so expected misses never mask a real one.
 - Match on the **full quoted literal** (`"…"`), not a fragment, so you don't hit
   the same text in an unintended place. If a short string legitimately repeats
   (e.g. `はい`/Yes), confirm the count is what you expect and that every hit is
@@ -132,6 +150,15 @@ Re-extract the built archive and check, at least:
   check — don't rely on ad-hoc string-presence checks).
 - **No JP leftovers** on the player-visible strings you targeted (e.g. scan the
   ribbon `.tjs` for non-ASCII literals → expect 0).
+- **No JP leftovers — scanned on the *rendered/installed* patch, not the source.**
+  Two blind spots: strip trailing `//` comments (JP there isn't player-visible →
+  false positive), and never skip `*`-prefixed lines (KAG label display names
+  `*label|Name` are player-visible). Scan story `.txt` too, not just `.tjs`/`.ks`.
+- **Coverage is a rendered-output assertion, not a line count.** "N/N unit lines
+  applied" does not mean the file is fully translated — extractors skip whole line
+  types (inline `[emb …]`+prose, choice options, `[big]`). The JP-leftover scan
+  above is what proves completeness; a nonzero result means more lines to
+  translate or a documented deliberate keep.
 
 See `tools/verify_example.py` for the concrete version of all four.
 
