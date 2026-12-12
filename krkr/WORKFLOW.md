@@ -179,17 +179,23 @@ See `tools/verify_example.py` for the concrete version of all four.
 
 ## 7. Ship
 
-Add a new patch archive rather than replacing an existing one. When the game
-already ships a `patch.xp3` (or mounts `patch2/3/…` — check `Initialize.tjs`),
-install your build as the next free archive and leave the existing one in place:
+Ship the translation in its own patch slot. Which action applies depends on whose
+patch you are touching:
+
+- **Adding on top of a patch the game already ships** (official `patch.xp3`, or
+  `patch2/3/…` — check `Initialize.tjs`): install as the next free archive and
+  leave the game's in place.
+- **Updating this translation's own earlier version (v1 → v2):** overwrite the
+  translation's own patch file in place — same name, a complete archive. It keeps
+  exactly one slot; never leave v1 on disk and stack v2 under a new number.
 
 ```
-cp analysis/patch_new.xp3 GAME/patch2.xp3    # existing patch.xp3 stays untouched
+cp analysis/patch_new.xp3 GAME/patch2.xp3   # first release; a v2+ overwrites this slot
 ```
 
-(With no existing patch, this is your first archive — name it `patch.xp3`.) Then
-**re-verify from disk** the file you actually installed (entry count, CP932,
-spot-checks). Never trust a build you didn't re-read after copying.
+With no existing patch at all, the first archive is `patch.xp3`. Then **re-verify
+from disk** the file you actually installed (entry count, CP932, spot-checks).
+Never trust a build you didn't re-read after copying.
 
 ## 8. Save data & bookmarks: serialized state outlives your patch
 

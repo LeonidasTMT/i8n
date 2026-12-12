@@ -85,10 +85,12 @@ The same "most-recently-added wins" rule extends to any number of patch archives
 Games that ship updates — or that you patch on top of an official patch — mount
 them in order: Akiba Idol's `Initialize.tjs` loops `for(var i=2;;i++)`, adding
 `patch2.xp3`, `patch3.xp3`, … while they exist, so the effective order is
-`data.xp3 < patch.xp3 < patch2.xp3 < …`. Ship your translation as the
-highest-numbered archive that is still free and every existing patch keeps working
-underneath it. Translate from the highest-priority copy of each file (the last
-archive that contains it) so an official fix is never reverted.
+`data.xp3 < patch.xp3 < patch2.xp3 < …`. On a first release, ship the translation
+as the highest-numbered archive that is still free and every existing patch keeps
+working underneath it; on a later version of the translation (v1 → v2), overwrite
+that same slot instead of claiming a new number, so exactly one version of the
+translation is ever on disk. Translate from the highest-priority copy of each file
+(the last archive that contains it) so an official fix is never reverted.
 
 ## Practical invariants for a correct patch
 

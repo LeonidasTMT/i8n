@@ -54,7 +54,7 @@ So a patch is just an XP3 archive of **only the files we changed**, at their
 original in-archive path (bare name for root-level shadowing). See
 [FORMAT.md](FORMAT.md) for the binary layout and why root-level shadows work.
 
-### Add a new patch archive; leave an existing one in place
+### Ship the translation in one patch slot — add above the game's patches, update your own in place
 
 KiriKiri's full search order is `data-folder < data.xp3 < patch.xp3 <
 patch2.xp3 < patch3.xp3 < …` (most-recently-added wins), and games routinely
@@ -65,10 +65,14 @@ exist. So:
 - **Read `system/Initialize.tjs` first.** It lists every mounted archive and how
   files are referenced (the bare-name rule above), so you pick entry names and a
   free patch-archive number correctly.
-- **When the game already ships a `patch.xp3`** — official bug fixes, a corrected
-  title/`Config.tjs`, extra images — ship your translation as the next archive
-  (`patch2.xp3`) and leave the existing one untouched. It keeps resolving its own
-  assets, there is nothing to merge, and you skip the back-up-and-replace step.
+- **Match the action to whose patch you are touching.** A `patch.xp3` already
+  present when you started — official bug fixes, a corrected title/`Config.tjs`,
+  extra images — belongs to the game: leave it untouched and ship the translation
+  as the next free archive (`patch2.xp3`); its assets keep resolving and there is
+  nothing to merge. A patch holding this translation's own earlier release (v1) is
+  yours: update it by overwriting that same file with the complete v2 archive. The
+  translation owns exactly one slot, so a version bump replaces it in place — never
+  leave v1 on disk and stack v2 as `patch3.xp3`.
 - **Translate from each file's effective version** — the highest-priority copy
   across `data.xp3` and every mounted patch — so your patch never reverts an
   official fix (a one-character title correction in a shipped `Config.tjs` is the
