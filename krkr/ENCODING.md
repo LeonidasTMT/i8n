@@ -28,6 +28,14 @@ in this workflow comes from forgetting that. The rules below are non-negotiable.
    Then write the match with `\u` escapes so there's no room for a typo:
    `old = '"\u300dまで戻りますか?"'`.
 
+4. **Read and write game files in binary mode.** Krkr sources use CRLF line
+   endings. Text mode (`io.open(path, encoding='cp932')`) normalizes CRLF→LF on
+   read, so a text-mode round-trip rewrites every line ending and diffs the whole
+   file. Read with `open(path, 'rb').read().decode('cp932')`, write with
+   `open(path, 'wb').write(text.encode('cp932'))`, and when reconstructing a file
+   split/join on `\r\n` (or replace within the decoded text) so CRLF survives
+   byte-for-byte.
+
 ## The punctuation that bites you
 
 These look alike but are different codepoints; get them exactly right:

@@ -54,6 +54,26 @@ So a patch is just an XP3 archive of **only the files we changed**, at their
 original in-archive path (bare name for root-level shadowing). See
 [FORMAT.md](FORMAT.md) for the binary layout and why root-level shadows work.
 
+### Add a new patch archive; leave an existing one in place
+
+KiriKiri's full search order is `data-folder < data.xp3 < patch.xp3 <
+patch2.xp3 < patch3.xp3 < …` (most-recently-added wins), and games routinely
+mount extra patch archives — Akiba Idol's `system/Initialize.tjs` runs
+`for(var i=2;;i++)` and mounts `patch2.xp3`, `patch3.xp3`, … whenever they
+exist. So:
+
+- **Read `system/Initialize.tjs` first.** It lists every mounted archive and how
+  files are referenced (the bare-name rule above), so you pick entry names and a
+  free patch-archive number correctly.
+- **When the game already ships a `patch.xp3`** — official bug fixes, a corrected
+  title/`Config.tjs`, extra images — ship your translation as the next archive
+  (`patch2.xp3`) and leave the existing one untouched. It keeps resolving its own
+  assets, there is nothing to merge, and you skip the back-up-and-replace step.
+- **Translate from each file's effective version** — the highest-priority copy
+  across `data.xp3` and every mounted patch — so your patch never reverts an
+  official fix (a one-character title correction in a shipped `Config.tjs` is the
+  kind of detail that silently regresses otherwise).
+
 ## Quick start
 
 1. Extract `data.xp3` → inventory text files.  [WORKFLOW.md §1](WORKFLOW.md)
@@ -62,7 +82,7 @@ original in-archive path (bare name for root-level shadowing). See
 4. Re-flow story `.txt` to the half-width budget.                      §4
 5. Repack `patch.xp3` (root-level entries shadow originals).           §5
 6. Verify (round-trip + only-additions proof).                        §6
-7. Ship: back up current patch, install, re-verify from disk.          §7
+7. Ship: install as patch2.xp3 (leave any existing patch in place), re-verify from disk.          §7
 
 The full list of player-visible strings to translate — engine UI files
 (Config/title/history/dialogs), the title & load screen, name/input prompts,

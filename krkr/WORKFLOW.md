@@ -33,6 +33,12 @@ Inventory questions to answer before translating anything:
   against yours — a ready-made model for which `system/*.tjs` UI files a complete
   patch must shadow (this is how Config/HistoryLayer/MainWindow/YesNoDialog were
   caught missing on Ura Akiba).
+- **Read any patch archive the game already ships.** A `patch.xp3` (or
+  `patch2.xp3`, …) sitting next to `data.xp3` is usually an official update — bug
+  fixes, a corrected title/`Config.tjs`, extra images. Extract and read it, and
+  treat its copy of a file as the **effective version** when you translate, so
+  shipping your file never reverts an official fix. Install your build as the next
+  free archive (§7) and the existing patch stays in place.
 - **Translate against [COVERAGE.md](COVERAGE.md)** — the full list of
   player-visible strings to cover (engine UI files, title & load screen, name/
   input prompts, label display names, every story line type), with the
@@ -84,6 +90,11 @@ for old, new in PAIRS:
 ```
 
 Rules that make this safe:
+- **Extract UI literals with a tokenizer, not a regex.** When you auto-harvest
+  string literals from `.tjs`, walk the file with a small tokenizer that skips
+  `//` and `/* */` comments and honors `\` escapes. A `"[^"]*"`-style regex also
+  matches quote-like runs inside comments and code, so it invents phantom strings
+  and misses real ones whenever a comment contains a quote.
 - **Never eyeball CJK in the terminal** — it mangles. Dump exact codepoints for
   any ambiguous punctuation (corner brackets `「」`, fullwidth `？ 。 －`, etc.)
   and build the `old` string from those, using `\uXXXX` escapes where you can't
@@ -168,13 +179,16 @@ See `tools/verify_example.py` for the concrete version of all four.
 
 ## 7. Ship
 
+Add a new patch archive rather than replacing an existing one. When the game
+already ships a `patch.xp3` (or mounts `patch2/3/…` — check `Initialize.tjs`),
+install your build as the next free archive and leave the existing one in place:
+
 ```
-# back up the current shipped patch first (named, per stage)
-cp GAME/patch.xp3 analysis/patch_backup_before_<stage>.xp3
-cp analysis/patch_new.xp3 GAME/patch.xp3
+cp analysis/patch_new.xp3 GAME/patch2.xp3    # existing patch.xp3 stays untouched
 ```
 
-Then **re-verify from disk** the file you actually installed (entry count, CP932,
+(With no existing patch, this is your first archive — name it `patch.xp3`.) Then
+**re-verify from disk** the file you actually installed (entry count, CP932,
 spot-checks). Never trust a build you didn't re-read after copying.
 
 ## 8. Save data & bookmarks: serialized state outlives your patch
