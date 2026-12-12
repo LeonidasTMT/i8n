@@ -185,3 +185,32 @@ say what was cut or split it — never silently elide.
 
 Render it faithfully; don't be righter than the author. If a choice feels wrong,
 note it — don't override the author silently.
+
+## The editorial pass is QC — not a mechanical sweep
+
+Owner expectation (Ura Akiba, 2026-06): "QC" means a **true editorial review of
+every translation against the RAW**, not running linters. Mechanical checks
+(coverage, encoding, tag counts, JP-leftover scans) catch drift; they cannot
+catch a faithful-looking sentence that mistranslates the source. The editorial
+pass is therefore mandatory before sign-off and must:
+
+1. **Read every line RAW-vs-TR.** Dump RAW/TR pairs per unit and actually read
+   them; check for omissions, additions, speaker/tense errors, register,
+   marker fidelity (`[emb]`/`[r]`/`[e1]`/`[e2]`/links), ellipsis and pause
+   structure. "Better writing" never outranks faithful transfer.
+2. **Sweep glossaries from the RAW inventory,** not memory: grep the source for
+   each recurring key term (e.g. 犯す) and verify one gloss corpus-wide.
+3. **Verify structural oddities against the source,** never from the dump
+   alone: continuation folds must trace to the adjacent RAW line; review dumps
+   must be regenerated from the authoritative field (`ed` when present, else
+   `tr`) — a stale dump silently reviews text that is no longer shipping.
+4. **Adjudicate, don't accumulate.** Every lint finding ends in fix or
+   dismissal-with-reason; every ambiguity gets a recorded verdict (keep/fix +
+   why). A pass with "open items" is not finished.
+5. **Record corrections as editorial overrides** (separate `ed` field from
+   `tr`, actor + submission note) so the original translation and the review
+   both survive for audit; unchanged-but-reviewed lines are still certified so
+   workflow state reaches `final`, not a permanent "awaiting edit".
+
+A mechanical-only QC that reports "0 issues" while a `今までの` renders as
+"the old way" has not QC'd anything.

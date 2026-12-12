@@ -10,6 +10,10 @@ don't repeat. "Look out for" items are general JP→EN traps.
 
 ## Per-file QC checklist (run before shipping)
 
+> Mechanical checks only — necessary, not sufficient. The editorial fidelity
+> review (every line RAW-vs-TR, per [../TRANSLATION.md](../TRANSLATION.md))
+> must also pass before sign-off; "0 lint issues" is not QC.
+
 - [ ] **Byte/line diff vs the original:** only intended lines changed; zero
       line-count drift (no accidental added/removed lines).
 - [ ] **Only-additions proof:** files you did *not* touch are byte-identical to
@@ -171,6 +175,26 @@ don't repeat. "Look out for" items are general JP→EN traps.
   untranslated label display names) and flagged JP inside `//` comments (false
   positives). Rule: scan the installed patch, strip comments, keep `*` label
   lines in scope.
+- **QC reported clean while translations drifted.** Mechanical lint passed every
+  line, yet a real editorial review found mistranslations (`今までの` → "the
+  old way"), a dropped `[emb]` tag, a 9-vs-10 オラ count, and a split glossary
+  (犯す = "rape" in one unit, "ravage" in others). Rule: QC is not the linter —
+  run the editorial pass in [../TRANSLATION.md](../TRANSLATION.md) §"The editorial
+  pass is QC": read every line RAW-vs-TR, sweep glossaries from the RAW verb
+  inventory, and record every adjudication.
+- **Reviewed a stale dump.** Review dumps generated from the `tr` field missed
+  23 lines whose `ed` overrides were already in the store — the dump silently
+  reviewed text that was no longer shipping. Rule: generate review dumps from
+  the authoritative field (`ed` if set, else `tr`), and re-verify anything the
+  dump can't show.
+- **Tool re-join introduced a space.** The re-flow wrapper rejoined `[emb …]`
+  tags and prose with `' '.join`, so all 116 `[emb …]'s` shipped as `] 's`.
+  Rule: after any reflow change, diff *rendered* output against the store
+  values for whitespace, not just tag presence.
+- **"Done" in the store ≠ done on the dashboard.** A finished review that only
+  writes changed lines leaves thousands of lines in "awaiting edit"/"awaiting
+  QC". Rule: certify unchanged-but-reviewed lines (ED = TR text; QC pass
+  verdict with a provenance note) so workflow state reaches `final`.
 
 ## General JP→EN "look out for" traps
 
