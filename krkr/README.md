@@ -43,6 +43,11 @@ trick:
 - Put a translated `Menus.tjs` at the **root** of `patch.xp3` → it shadows
   `system/Menus.tjs`.
 - Story `.txt` and scenario `.ks` are shadowed the same way (bare name = root).
+  ⚠️ This is **mandatory**, not just conventional, when the game registers the
+  story folder via `Storages.addAutoPath("…")` and references files by bare
+  name — a full-path patch entry then matches no lookup and the patch silently
+  does nothing. Verify entry naming against `system/Initialize.tjs` first
+  ([FORMAT.md](FORMAT.md)).
 - Non-text assets are simply *not* included, so the originals are used.
 
 So a patch is just an XP3 archive of **only the files we changed**, at their

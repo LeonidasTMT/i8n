@@ -56,10 +56,34 @@ So a patch is just "the set of changed files, at the path that shadows the
 original." Root-level = shadow `system/`; use the original subpath only when you
 must not collide with something you want to keep.
 
+### Auto-path-registered files: bare shadow entries are MANDATORY
+
+Games commonly register storage auto-paths at startup (seen in
+`system/Initialize.tjs`):
+
+```
+Storages.addAutoPath("scenario/");
+Storages.addAutoPath("scenario/akiba2/");   // story folder
+Storages.addAutoPath("system/");
+```
+
+Scenario scripts then reference story `.txt` by **bare name**
+(`[jump storage="01_プロローグ.txt"]`), and KiriKiri resolves the bare name
+through the registered auto-paths — the in-archive subpath (`scenario/akiba2/`)
+is never part of the lookup. Consequences:
+
+- The shadow entry for such a file **must** be the bare basename at `patch.xp3`
+  root. A full-path entry (`scenario/akiba2/01_プロローグ.txt`) matches nothing:
+  the engine never requests that path, so the patch silently does not apply —
+  the game runs with original JP text and no error.
+- Always check `Initialize.tjs` (and any `Storages.addAutoPath` / `useArchive*
+  calls) FIRST to learn how files are referenced before choosing entry names.
+
 ## Practical invariants for a correct patch
 
-- Entry names must be **exactly** the in-archive paths you intend to shadow
-  (bare name for `system/` files).
+- Entry names must be **exactly** the path the engine requests (usually the
+  bare name: for `system/` files and for anything resolved through an
+  auto-path-registered folder — see above).
 - Contents must be **CP932** (the engine reads them as such).
 - Only changed files are included; everything else is inherited from
   `data.xp3`.
