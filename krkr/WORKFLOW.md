@@ -33,10 +33,10 @@ Inventory questions to answer before translating anything:
   against yours — a ready-made model for which `system/*.tjs` UI files a complete
   patch must shadow (this is how Config/HistoryLayer/MainWindow/YesNoDialog were
   caught missing on Ura Akiba).
-- **Check [GAPS.md](GAPS.md) too** — it catalogs the player-visible string
-  classes a first scan typically misses (engine UI files, title & load screen,
-  partial strings inside patched files, label display names, skipped story line
-  types), with the resolution for each.
+- **Translate against [COVERAGE.md](COVERAGE.md)** — the full list of
+  player-visible strings to cover (engine UI files, title & load screen, name/
+  input prompts, label display names, every story line type), with the
+  translate-and-patch procedure for each.
 
 Where player-visible strings live in a KAG game (check all of these, not just story files):
 - `system/Menus.tjs` — every menu-bar caption (`KAGMenuItem(this, "…(&X)", …)`),

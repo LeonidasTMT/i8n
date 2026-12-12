@@ -64,12 +64,11 @@ original in-archive path (bare name for root-level shadowing). See
 6. Verify (round-trip + only-additions proof).                        §6
 7. Ship: back up current patch, install, re-verify from disk.          §7
 
-The classes of player-visible strings a first pass typically misses — engine UI
-files (Config/title/history/dialogs), the title & load screen, partial strings
-inside patched files, label display names, and the story line types the extractor
-skips — with the resolution for each, are cataloged in
-[GAPS.md](GAPS.md). Check it during inventory (step 1) and again before shipping
-(step 6).
+The full list of player-visible strings to translate — engine UI files
+(Config/title/history/dialogs), the title & load screen, name/input prompts,
+label display names, and every story line type — with the translate-and-patch
+procedure for each, is in [COVERAGE.md](COVERAGE.md). Work through it during
+inventory (step 1) and verify against it before shipping (step 6).
 
 Tools in [`tools/`](tools/):
 - `xp3_extract.py` — read any `.xp3` (list / extract files).
