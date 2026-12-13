@@ -214,3 +214,5 @@ pass is therefore mandatory before sign-off and must:
 
 A mechanical-only QC that reports "0 issues" while a `今までの` renders as
 "the old way" has not QC'd anything.
+
+Edit/QC pass expectations: see `QC_PASS.md` (repo root).
