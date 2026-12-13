@@ -77,6 +77,13 @@ Terminal punctuation inside quotes; `[eN]` end tag exactly as raw; `[link]`
 regions atomic (never reflow between `[link]` and `[endlink]`); no literal
 editorial brackets.
 
+## 6b. Message-initial capitalization
+
+A line following an `[e1]`/`[e2]`-ended line starts a NEW KAG message and must
+begin capitalized; lines inside a `[r]` block keep lowercase continuation.
+Sweep: any ed starting lowercase whose predecessor ends `[e1]`/`[e2]` is a bug
+(found: 01-L0101, 03-L0036/1609, 04-L1530/0912, 05-L0205).
+
 ## 7. Deploy verification (every pass, no exceptions)
 
 1. `python tools/krkr/make_patch.py` (MAXSEG=54) → patch.xp3 beside the exe.
