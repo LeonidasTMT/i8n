@@ -62,6 +62,16 @@ word: 遊ぼう→遊び required "play at something good" echoed in the next li
 - Comforters and slurs keep their register ( まぁまぁ = "now now").
 - Parenthetical asides (エロゲでは) stay parenthetical — they are the joke.
 
+## 4a. Nominalizer referent resolution
+
+When the raw carries a nominalizer (のが / の / こと) standing in for an
+unspoken noun, resolve what it refers to in the scene first, then translate
+the referent — not the noun phrase. 05-L0691 `今までのが気持ちよかったのか`:
+literal "was the one from before good" produced stiff English plus an
+invented comparative; the referent is the heroine's prior state →
+"Could it be that you felt good earlier?" If the referent stays vague, the
+line reads as translation-ese no matter how clean the grammar is.
+
 ## 5. Register & voice consistency
 
 Per character (MC crude, heroine child-like, adults casual-polite) and per
