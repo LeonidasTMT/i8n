@@ -1,1 +1,1 @@
-2.3 (2026-12-11) — G7 stage-order enforcement (ED requires TR), `harness.py next` anti-skip oracle
+2.4 (2026-12-13) — QC helper scripts (qc_scan/qc_show, generalized from Ura Akiba); optional-MTL note; store-built-by-tools release_status gotcha; synced to template

@@ -5,6 +5,10 @@ per-line **RAW → MTL → TR → ED → QC → FN** state, submission records, 
 history, lint lifecycle, git association, and release traceability. Stdlib-only
 Python backend, vanilla JS frontend, no build step, loopback-only, no auth.
 
+Projects **without an MTL engine** simply skip that slot: an agent authors TR
+directly (G7 gates ED-on-TR, not MTL-on-TR), so the RAW → **TR** → ED → QC → FN
+chain still holds.
+
 **Provenance:** forked from `ikusei_i18n/management/dashboard` (Translation
 Harness v2.0, 35 tests) on 2026-12-11 and generalized + hardened per
 [`../plans/2026-12-11_harness_hardening.md`](../plans/2026-12-11_harness_hardening.md).
@@ -48,6 +52,13 @@ refused with a clear list (gate **G2**) — never a traceback.
 After seed, the store is canonical for *workflow state*; translation **values**
 stay canonical in the SoT master (`master_tsv`). `parity_report` (in
 `/api/health`) is the advisory store-vs-master divergence count (gate **G5**).
+
+**Store built by project tools instead of `--seed`** (extraction tooling writing
+`project/units/*.json` directly): materialize `project/project.json` — the
+loader only needs a `units` map of `{surface, name, order}` per unit file — and
+set `release_status: "included"` on every in-scope line. `derived_state()`
+gates the whole workflow on that field; anything else renders the entire store
+as `out_of_scope` (proven on Akiba Idol, 2026-12-13).
 
 ## Hardening gates (the reason this fork exists)
 
@@ -116,10 +127,21 @@ pin + git HEAD · external-change watcher with hot reload · loopback-only.
   tmp-git-repo equivalent); new gate tests added — 40 total.
 - `run_server.bat` logs to `logs/server.log` (gitignored), no hardcoded paths.
 
+## QC helper scripts (read-only)
+
+`qc_scan.py [glob]` — doctrine-based mechanical sweep over the unit store
+(default `project/units/scn_*.json`): empty TR, JP-kana / fullwidth-bracket
+residue in TR, tag mismatch RAW-vs-TR, ellipsis-run parity, em-dash rule,
+shared-RAW consistency. `qc_show.py LINE_ID...` — RAW/TR viewer by line id.
+Both are read-only projections of the store; run from the dashboard dir.
+(Proven on Ura Akiba's 2,565-line story pass.)
+
 ## Files
 
 ```
 harness.py                    ONE-COMMAND entry: up/status/check/commit/down/test
+qc_scan.py                    read-only doctrine sweep over the unit store
+qc_show.py                    RAW/TR viewer by line_id
 harness.config.example.json   config template (copy → harness.config.json)
 harness_check.py              G1 closeout gate + C5 scope check + audit-trail auto-commit
 run_server.bat                detached-safe launcher
