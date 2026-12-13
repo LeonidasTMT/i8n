@@ -77,6 +77,15 @@ Terminal punctuation inside quotes; `[eN]` end tag exactly as raw; `[link]`
 regions atomic (never reflow between `[link]` and `[endlink]`); no literal
 editorial brackets.
 
+## 6a. Prose quality (read it as published English)
+
+After grammar/context, read each joined block aloud as published erotic
+fiction. A line that reads like a translation stitch (clinical verbs, literal
+resultative comps) is a defect even when grammatical: replace with the idiomatic
+register equivalent carrying the raw's semantic components. Found: 揉み解す
+→ "work them loose" (clinical) → "melt them in his hands" (erotic, keeps 解す
+dissolve sense); さすがに → "Surely," (calque) → "Even after...".
+
 ## 6b. Message-initial capitalization
 
 A line following an `[e1]`/`[e2]`-ended line starts a NEW KAG message and must
