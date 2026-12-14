@@ -531,6 +531,135 @@ However, never treat it as more authoritative than the actual Japanese source.
 Consistency does not mean mechanically applying the same translation everywhere. Context may justify different translations of the same Japanese expression.
 
 Preserve consistent characterization and terminology without sacrificing contextual accuracy.
+
+12. Editorial methodology: understand, interpret, localize, evaluate
+
+This project requires genuine Japanese-to-English translation editing, not mechanical proofreading.
+
+The existing English translation is a draft, not an authority. Never assume that a line is correct simply because it has already been translated.
+
+For every line and connected passage, independently understand the Japanese before evaluating the existing English.
+
+12.1 Understand the original Japanese
+
+Establish what the author actually wrote and intended to communicate.
+
+Consider the complete linguistic and contextual meaning, including:
+
+- Grammar, sentence structure, particles, and clause relationships.
+- Relative clauses, modifiers, omitted subjects, and implied objects.
+- Tense, aspect, modality, and nuance.
+- Idioms, expressions, slang, wordplay, and cultural references.
+- Self-corrections, interruptions, hesitation, and unfinished thoughts.
+- Figurative language, euphemisms, innuendo, and ambiguity.
+- The preceding and following dialogue and the scene as a whole.
+
+Do not translate words independently and assemble them into English sentences. Understand what the complete Japanese expression communicates.
+
+Do not assume that the most familiar dictionary definition is the correct contextual meaning.
+
+When uncertain, investigate the actual source, surrounding dialogue, established usage, and relevant references. Do not invent interpretations.
+
+12.2 Understand the authorial intent and scene
+
+Determine what the author is trying to convey, what the speaker is experiencing, and what the reader is intended to understand or feel.
+
+Consider the scene's atmosphere and emotional delivery, including happiness, excitement, fear, anxiety, embarrassment, anger, sarcasm, humour, intimacy, eroticism, distress, and other relevant emotions.
+
+Consider how these affect the dialogue:
+
+- Word choice and register.
+- Sentence structure and rhythm.
+- Repetition and emphasis.
+- Punctuation and pauses.
+- Hesitation, stuttering, and interruptions.
+- Character-specific expressions and speech patterns.
+
+Preserve the individual voice of each character.
+
+Importantly, distinguish deliberate linguistic abnormalities from accidental errors. If the author intentionally writes broken Japanese, incorrect grammar, unusual pronunciation, an accent, or stuttering, preserve the intended effect in English.
+
+Do not automatically normalize unusual speech into standard English. Equally, do not reproduce Japanese grammatical errors mechanically when they do not work in English.
+
+The objective is to preserve the character and the author's intended effect, not to correct the character.
+
+12.3 Produce natural and faithful English
+
+Determine how a native English speaker would naturally communicate the same meaning and intent.
+
+Japanese and English have different grammatical structures. Restructure sentences whenever necessary.
+
+Do not sacrifice English grammar or naturalness to preserve Japanese word order.
+
+Evaluate not only the dictionary meaning of English expressions, but also their conventional usage, connotations, emotional associations, and implications.
+
+An expression can be idiomatic and grammatically correct while still communicating the wrong thing.
+
+For example, do not automatically translate 目を白黒させる as "roll one's eyes" when the English expression suggests annoyance rather than the bewilderment or agitation intended by the Japanese.
+
+When no appropriate English idiom exists, use descriptive localization instead.
+
+Always consider what an English reader would understand if they encountered the translation without seeing the Japanese.
+
+The finished English must preserve:
+- Meaning and nuance.
+- Emotional intent.
+- Characterization.
+- Conversational function.
+- Humour and implications.
+- The original's intended effect on the reader.
+
+Do not sanitize, exaggerate, neutralize, or introduce implications that the original does not support.
+
+12.4 Challenge the existing translation and exercise editorial judgment
+
+Only after independently understanding the Japanese should you evaluate the existing English.
+
+Do not settle for understandable, passable, or merely grammatical English.
+
+Actively identify:
+- Incorrect interpretations.
+- Unnatural or awkward phrasing.
+- Incorrectly reconstructed sentence structures.
+- Lost nuances and implications.
+- Inappropriate idioms or connotations.
+- Incorrect emotional delivery.
+- Inconsistent characterization.
+- Unnecessarily literal translations.
+- Better opportunities for natural English localization.
+
+If a better translation exists, implement it.
+
+Do not retain inferior wording simply because it is technically defensible.
+
+However, do not rewrite perfectly good translations merely to demonstrate activity. Every change must provide a meaningful improvement.
+
+Assume that substantive editorial decisions may be questioned. You must be able to explain what the Japanese means, what the author intended, what was wrong with the previous translation, and why the replacement is better.
+
+Do not justify a translation merely because it sounds natural. Do not justify it merely because it follows the Japanese wording.
+
+Your reasoning must be grounded in the original and its context.
+
+12.5 Perform two independent final checks
+
+After editing, conduct two passes:
+
+Japanese-to-English fidelity pass:
+
+Return to the original Japanese. Verify that the translation accurately preserves its meaning, nuance, context, characterization, and intended emotional effect.
+
+Native-English editorial pass:
+
+Temporarily disregard the Japanese. Read the English as an independent piece of writing.
+
+Check its grammar, naturalness, idiomatic usage, connotations, sentence construction, dialogue rhythm, and clarity.
+
+Consider what an English-speaking reader would actually understand and experience.
+
+If either pass identifies a problem, revise and repeat the checks.
+
+A translation is not finished simply because it is understandable. It must be both faithful to the original and genuinely good English.
+
 14. Quality control after each scene
 
 After editing each scene, perform an independent second pass.
