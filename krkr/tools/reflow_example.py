@@ -140,9 +140,17 @@ def _wrap_embedded(line):
             # punctuation is the author's dominant cadence (35.7% of JP [r]s
             # sit on 。！？) -- keep it as a hard break so EN keeps the
             # author's prosody where it fits; overflow still greedy-packs.
-            if v == '[r]' and cur and cur[-1][0][-1:] in ('.', '!', '?'):
-                flush('r')
-                continue
+            if v == '[r]' and cur:
+                # hard break on sentence-ending punctuation OR before a
+                # dialogue/monologue start; mid-sentence commas pack free
+                _nx = ''
+                for _it in items[idx + 1:]:
+                    if _it[0] == 'prose':
+                        _nx = _it[1]
+                        break
+                if cur[-1][0][-1:] in ('.', '!', '?') or _nx.startswith(('"', '(')):
+                    flush('r')
+                    continue
             if cur:
                 cur.append((v, False))
                 if width(cur) > MAXSEG:
@@ -271,8 +279,10 @@ def reflow_text(text):
                             # intermediate author [r] is only honoured as a
                             # hard break on sentence-ending punctuation; on a
                             # comma it would render as a stray mid-line break
-                            if _li < len(_g) - 1 and _m and _body.rstrip()[-1:] in ('.', '!', '?'):
-                                _body += '[' + _m.group(1) + ']'
+                            if _li < len(_g) - 1 and _m:
+                                _nx = _seg_text(_g[_li + 1]).lstrip()
+                                if _body.rstrip()[-1:] in ('.', '!', '?') or _nx.startswith(('"', '(')):
+                                    _body += '[' + _m.group(1) + ']'
                             _bodies.append(_body)
                         _tag = _final if _gi == len(_groups) - 1 else 'r'
                         _merged = ' '.join(_bodies) + '[' + _tag + ']'
