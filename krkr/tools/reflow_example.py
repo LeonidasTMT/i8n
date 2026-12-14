@@ -252,7 +252,10 @@ def reflow_text(text):
                     _groups.append(_cur)
                 for _gi, _g in enumerate(_groups):
                     if len(_g) == 1:
-                        out.append(_g[0])
+                        # single-line groups (name lines pass through
+                        # verbatim via _wrap_embedded's no-prose rule)
+                        # still need wrapping when over the margin
+                        out.extend(_wrap_embedded(_g[0]))
                     else:
                         # keep intermediate end tags in the stream so the
                         # wrapper can honour author sentence-end breaks
