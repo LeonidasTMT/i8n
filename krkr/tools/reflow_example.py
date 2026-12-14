@@ -25,48 +25,30 @@ KS_NAMES = ['first.ks','_title.ks','_cgmode.ks','_exLoad.ks','_gvolume.ks','_mac
 UI_NAMES = ['Menus.tjs','MainWindow.tjs','HistoryLayer.tjs','YesNoDialog.tjs']
 UIDIR = r'C:\Users\User\Desktop\Games\tenshi_chijo\analysis\patchwork\ui_patch'
 
-MAXSEG = 48
+# Engine message-line capacity measured in-game: a 51-char rendered line
+# survives intact, the 52nd char is engine-wrapped (which stranded a lone
+# "." from an ellipsis). Cap here so the engine never has to wrap.
+MAXSEG = 51
 ENDTAG = re.compile(r'\[(r|e1|e2)\]$')
 SPEAKER_PUNCT = set('.,!?:;-—…')
 
-
-def seg_text(line):
+def _seg_text(line):
     return ENDTAG.sub('', line)
 
-
-def has_embedded_brackets(line):
+def _has_embedded(line):
     body = ENDTAG.sub('', line)
     return ('[' in body) or (']' in body)
 
-
-def is_speaker_first(block):
+def _is_speaker_first(block):
     if len(block) < 2:
         return False
-    l0 = seg_text(block[0]).strip()
+    l0 = _seg_text(block[0]).strip()
     if not l0 or len(l0) > 25 or l0[-1] in SPEAKER_PUNCT:
         return False
     nxt = block[1].lstrip()
     return nxt.startswith('"') or nxt.startswith('(')
 
-
-# Editorial / translation fixes, applied to the source text before re-flow.
-# Each (old, new) is a single-line substring; order: most specific first.
-FIXES = [
-    ('The Onlookers[r]', 'Onlookers[r]'),
-    ('She shook her head yes over and over', 'She nodded yes over and over'),
-    ("You're still coming out", "It's still coming out"),
-    ("You're coming out", "It's coming out"),
-    ('so much of it is coming at me', 'so much of it is coming out'),
-]
-
-
-def apply_fixes(text):
-    for old, new in FIXES:
-        text = text.replace(old, new)
-    return text
-
-
-def greedy(words, maxw):
+def _greedy(words, maxw):
     segs, cur = [], ''
     for w in words:
         cand = w if not cur else cur + ' ' + w
@@ -78,50 +60,247 @@ def greedy(words, maxw):
         segs.append(cur)
     return segs
 
+EMBED_RE = re.compile(r'(\[[^\]]*\])')
 
-def reflow_block(block_lines, final):
-    words = []
-    for l in block_lines:
-        words.extend(seg_text(l).split())
-    segs = greedy(words, MAXSEG)
-    out = []
-    for k, s in enumerate(segs):
-        tag = final if k == len(segs) - 1 else 'r'
-        out.append(s + '[' + tag + ']')
-    return out
+def _wrap_embedded(line):
+    """Reflow a line containing inline [...] tags (e.g. [emb exp=...]).
+    Tag tokens bind to the prose segment that follows them (or stand alone);
+    prose is greedily packed to <= MAXSEG per segment; the line's original end
+    tag (r/e1/e2) is kept on the LAST emitted segment, intermediate ones on [r].
+    Lines already fitting pass through byte-identical.
+    [link]...[endlink] regions are ATOMIC: a [r] inserted between them (or
+    right after [link]) splits the clickable region across message lines and
+    breaks KAG's choice pagination, so any line carrying a link tag is kept
+    verbatim (KAG wraps long lines visually on its own)."""
+    if '[link' in line or '[endlink' in line:
+        return [line]
+    m = ENDTAG.search(line)
+    tag = m.group(1) if m else 'r'
+    body = ENDTAG.sub('', line)
+    toks = [t for t in EMBED_RE.split(body) if t != '']
+    # items: (kind, value, glued_to_prev). For tags, value is the tag and
+    # glued_to_prev marks the FIRST prose word that must attach without a space
+    # (RAW like [emb exp=...]\'s has no space between tag and word).
+    items = []
+    for ti, tok in enumerate(toks):
+        if EMBED_RE.fullmatch(tok):
+            nxt = toks[ti + 1] if ti + 1 < len(toks) else ''
+            glued = bool(nxt) and not nxt.startswith(' ') and not EMBED_RE.fullmatch(nxt)
+            items.append(('tag', tok, glued))
+        else:
+            words = tok.split()
+            lead = not tok.startswith(' ')  # run starts glued to a previous tag
+            if words:
+                for wi, w in enumerate(words):
+                    items.append(('prose', w, lead and wi == 0))
+            elif tok.strip() == '':
+                pass
+            else:
+                items.append(('prose', tok, False))  # punctuation-only runs
+    if not any(k == 'prose' for k, _, _ in items):
+        return [line]
+    lines_out, cur = [], []   # cur = list of (text, glued_to_prev) tokens
+    pending = []              # tags waiting for the next prose segment
+    def _rw(t):
+        # name emb tags render as the player name, capped at 8 half-width
+        # chars (ui_name length check); measure the cap, not the raw tag
+        if t.startswith('[emb') and ('sf.name' in t or 'sf.fename' in t):
+            return 8
+        return len(t)
+    def width(ws):
+        total = 0
+        for i, (txt, gl) in enumerate(ws):
+            if i and not gl:
+                total += 1
+            total += _rw(txt)
+        return total
+    def flush(end_tag):
+        if cur:
+            s = ''
+            for txt, gl in cur:
+                if s and not gl:
+                    s += ' '
+                s += txt
+            lines_out.append(s + '[' + end_tag + ']')
+            del cur[:]
+    for idx, (kind, v, gl) in enumerate(items):
+        if kind == 'tag':
+            # Inline macros wrap as ordinary (8-char) words, not as forced
+            # line breaks -- merged EN lines keep macros mid-sentence.
+            # Exception: an author [r] that lands on EN sentence-ending
+            # punctuation is the author's dominant cadence (35.7% of JP [r]s
+            # sit on 。！？) -- keep it as a hard break so EN keeps the
+            # author's prosody where it fits; overflow still greedy-packs.
+            if v == '[r]' and cur and cur[-1][0][-1:] in ('.', '!', '?'):
+                flush('r')
+                continue
+            if cur:
+                cur.append((v, False))
+                if width(cur) > MAXSEG:
+                    _t = cur.pop()
+                    flush('r')
+                    pending = [_t]
+            else:
+                pending.append((v, False))
+            continue
+        # prose run
+        if pending:
+            cur.extend(pending); pending.clear()
+            if gl and cur:
+                # re-mark first prose word as glued to the tag before it
+                cur[-1] = (cur[-1][0], True)
+        w = v
+        if cur and width(cur + [(w, gl)]) > MAXSEG:
+            flush('r')
+        cur.append((w, gl))
+        # is there prose after this run?
+        has_more = any(k == 'prose' for k, _, _ in items[idx + 1:])
+        if not has_more:
+            # last prose: keep original end tag, but flush first if pending tags
+            if pending:
+                flush('r')
+                cur.extend(pending); pending.clear()
+                if gl and cur:
+                    cur[-1] = (cur[-1][0], True)
+            flush(tag)
+    if pending:  # tags after the last prose segment
+        lines_out.extend(t for t, _ in pending)
+    # rebalance: a stranded single-word tail line (<10 chars) pulls its last
+    # word back from a long (>40) preceding line so wraps don't orphan it
+    for _i in range(1, len(lines_out)):
+        _a, _b = lines_out[_i - 1], lines_out[_i]
+        _ma, _mb = ENDTAG.search(_a), ENDTAG.search(_b)
+        if not _ma or not _mb:
+            continue
+        _ba, _bb = ENDTAG.sub('', _a).rstrip(), ENDTAG.sub('', _b).rstrip()
+        if not _bb or _bb.count(' ') or len(_bb) >= 10 or len(_ba) <= 40:
+            continue
+        _wa = _ba.rsplit(' ', 1)
+        lines_out[_i - 1] = _wa[0] + _ma.group(0)
+        lines_out[_i] = _wa[1] + ' ' + _bb + _mb.group(0)
+    if len(lines_out) == 1 and lines_out[0] == line:
+        return [line]
+    return lines_out
 
-
-def reflow_scene(text, report=None):
-    lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
-    if lines and lines[-1] == '':
+def reflow_text(text):
+    """Re-wrap [r]/[e1]/[e2] blocks so each segment <= MAXSEG half-width chars.
+    Idempotent: short blocks and embedded-bracket lines pass through unchanged.
+    Returns (new_text, n_blocks_reflowed)."""
+    lines = text.replace('\r\n', '\n').split('\n')
+    trailing_nl = lines and lines[-1] == ''
+    if trailing_nl:
         lines.pop()
-    out = []
-    i, n = 0, len(lines)
-    changed = 0
+    out, i, n, changed = [], 0, len(lines), 0
     while i < n:
         if ENDTAG.search(lines[i]):
-            start = i; final = None
+            start, final = i, None
             while i < n and ENDTAG.search(lines[i]):
-                final = ENDTAG.search(lines[i]).group(1); i += 1
+                _t = ENDTAG.search(lines[i]).group(1)
+                final = _t; i += 1
+                if _t in ('e1', 'e2'):
+                    break  # message boundary: a block must not reflow across it
             block = lines[start:i]
-            # (1) never touch special-syntax blocks ([link], [endlink], inline cmds)
-            if any(has_embedded_brackets(l) for l in block):
-                out.extend(block); continue
-            # (2) preserve a leading speaker label (Me / Girl / ...) on its own line
-            prefix = []; rest = block
-            if is_speaker_first(block):
-                prefix = [block[0]]; rest = block[1:]
-            maxraw = max((len(seg_text(l).rstrip()) for l in rest), default=0)
-            if maxraw > MAXSEG:
-                newrest = reflow_block(rest, final)
-                if report is not None:
-                    report.append((start + 1, i, block, prefix + newrest))
-                out.extend(prefix); out.extend(newrest); changed += 1
-            else:
-                out.extend(prefix); out.extend(rest)
+            # partition the block at embedded-bracket lines: those get
+            # per-line prose wrapping; plain runs reflow as one word stream
+            if any(l.strip().startswith(';') for l in block):
+                # KAG3 ';' opens a MULTI-LINE comment block: reflowing any
+                # part of it would mangle live text into uncommented lines.
+                # Pass the whole block through verbatim.
+                out.extend(block); i = start + len(block)
+                continue
+            # EN-driven breaks (tenshi-chijo method): merge each message block
+            # into one token stream so line breaks follow the English prose,
+            # not the JP raw's original line structure. Name lines (speaker
+            # macro or short speaker name before dialogue) stay standalone:
+            # name on line 1, dialog on line 2. Link lines stay atomic.
+            if len(block) > 1 and not any('[link' in l or '[endlink' in l for l in block):
+                _final = 'r'
+                for _l in block:
+                    _m = ENDTAG.search(_l)
+                    if _m:
+                        _final = _m.group(1)
+                def _name_line(idx):
+                    body = _seg_text(block[idx]).strip()
+                    if re.fullmatch(r'\[emb exp="sf\.[^"]+"\]', body):
+                        return True
+                    if not body or len(body) > 25 or body[-1] in SPEAKER_PUNCT:
+                        return False
+                    if idx + 1 < len(block):
+                        nxt = _seg_text(block[idx + 1]).lstrip()
+                        return nxt.startswith('"') or nxt.startswith('(')
+                    return False
+                _groups, _cur = [], []
+                for _idx, _l in enumerate(block):
+                    if _name_line(_idx):
+                        if _cur:
+                            _groups.append(_cur); _cur = []
+                        _groups.append([_l])
+                    else:
+                        _cur.append(_l)
+                if _cur:
+                    _groups.append(_cur)
+                for _gi, _g in enumerate(_groups):
+                    if len(_g) == 1:
+                        out.append(_g[0])
+                    else:
+                        # keep intermediate end tags in the stream so the
+                        # wrapper can honour author sentence-end breaks
+                        _bodies = []
+                        for _li, _l in enumerate(_g):
+                            _m = ENDTAG.search(_l)
+                            _body = ENDTAG.sub('', _l).rstrip()
+                            if _li < len(_g) - 1 and _m:
+                                _body += '[' + _m.group(1) + ']'
+                            _bodies.append(_body)
+                        _tag = _final if _gi == len(_groups) - 1 else 'r'
+                        _merged = ' '.join(_bodies) + '[' + _tag + ']'
+                        out.extend(_wrap_embedded(_merged))
+                changed += 1
+                i = start + len(block)
+                continue
+            runs, cur = [], []
+            for l in block:
+                if _has_embedded(l):
+                    if cur:
+                        runs.append(('plain', cur)); cur = []
+                    runs.append(('emb', [l]))
+                else:
+                    cur.append(l)
+            if cur:
+                runs.append(('plain', cur))
+            first_plain_done = False
+            for _ri, (kind, rl) in enumerate(runs):
+                # Only the block's LAST run may carry the block-final end tag
+                # (e2/e1). An intermediate split plain-run must close with [r],
+                # else a mid-message [e2] is injected and KAG pages early.
+                _last_run = (_ri == len(runs) - 1)
+                if kind == 'emb':
+                    out.extend(_wrap_embedded(rl[0])); changed += 1
+                    continue
+                prefix, rest = [], rl
+                if not first_plain_done and _is_speaker_first(rl):
+                    prefix, rest = [rl[0]], rl[1:]
+                first_plain_done = True
+                if max((len(_seg_text(l).rstrip()) for l in rest), default=0) > MAXSEG:
+                    words = []
+                    for l in rest:
+                        words.extend(_seg_text(l).split())
+                    segs = _greedy(words, MAXSEG)
+                    _tail = final if _last_run else 'r'
+                    newrest = [s + '[' + (_tail if k == len(segs) - 1 else 'r') + ']'
+                               for k, s in enumerate(segs)]
+                    out.extend(prefix); out.extend(newrest); changed += 1
+                else:
+                    out.extend(prefix); out.extend(rest)
         else:
             out.append(lines[i]); i += 1
-    return '\r\n'.join(out) + '\r\n', changed
+    res = '\n'.join(out)
+    if trailing_nl:
+        res += '\n'
+    return res, changed
+
+seg_text = _seg_text
+has_embedded_brackets = _has_embedded
 
 
 def main(which):
@@ -140,7 +319,7 @@ def main(which):
         text = apply_fixes(raw.decode('cp932'))
         lp = os.path.join(STAGE, name)
         if name in which:
-            newtext, ch = reflow_scene(text)
+            newtext, ch = reflow_text(text)
             total_changed += ch
             print('%s : re-flowed %d block(s)' % (name, ch))
         else:
