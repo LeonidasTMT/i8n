@@ -186,6 +186,11 @@ def _wrap_embedded(line):
             continue
         while len(_ba.split()) >= 3 and len(_bb.split()) <= 2 and len(_bb) < 16:
             _wa = _ba.rsplit(' ', 1)
+            # never split inside an inline macro: '[emb exp="x"]'
+            # contains a space; splitting leaves '[emb' at the line end
+            # and the appended end tag fuses into a bogus '[emb[r]'
+            if _wa[0].count('[') != _wa[0].count(']'):
+                break
             _ba, _bb = _wa[0], _wa[1] + ' ' + _bb
         lines_out[_i - 1] = _ba + _ma.group(0)
         lines_out[_i] = _bb + _mb.group(0)
