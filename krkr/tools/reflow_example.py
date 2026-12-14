@@ -58,6 +58,15 @@ def _greedy(words, maxw):
             segs.append(cur); cur = w
     if cur:
         segs.append(cur)
+    # orphan fix: never strand a one-word last line when the
+    # previous line can spare a word and both still fit
+    while len(segs) >= 2 and len(segs[-1].split()) == 1             and len(segs[-2].split()) >= 2:
+        head, tail = segs[-2].rsplit(' ', 1)
+        if len(head) <= maxw and len(tail + ' ' + segs[-1]) <= maxw:
+            segs[-2] = head
+            segs[-1] = tail + ' ' + segs[-1]
+        else:
+            break
     return segs
 
 EMBED_RE = re.compile(r'(\[[^\]]*\])')
@@ -173,11 +182,13 @@ def _wrap_embedded(line):
         if not _ma or not _mb:
             continue
         _ba, _bb = ENDTAG.sub('', _a).rstrip(), ENDTAG.sub('', _b).rstrip()
-        if not _bb or _bb.count(' ') or len(_bb) >= 10 or len(_ba) <= 40:
+        if not _bb or len(_bb.split()) > 2 or len(_bb) >= 16 or len(_ba) <= 40:
             continue
-        _wa = _ba.rsplit(' ', 1)
-        lines_out[_i - 1] = _wa[0] + _ma.group(0)
-        lines_out[_i] = _wa[1] + ' ' + _bb + _mb.group(0)
+        while len(_ba.split()) >= 3 and len(_bb.split()) <= 2 and len(_bb) < 16:
+            _wa = _ba.rsplit(' ', 1)
+            _ba, _bb = _wa[0], _wa[1] + ' ' + _bb
+        lines_out[_i - 1] = _ba + _ma.group(0)
+        lines_out[_i] = _bb + _mb.group(0)
     if len(lines_out) == 1 and lines_out[0] == line:
         return [line]
     return lines_out
@@ -249,7 +260,10 @@ def reflow_text(text):
                         for _li, _l in enumerate(_g):
                             _m = ENDTAG.search(_l)
                             _body = ENDTAG.sub('', _l).rstrip()
-                            if _li < len(_g) - 1 and _m:
+                            # intermediate author [r] is only honoured as a
+                            # hard break on sentence-ending punctuation; on a
+                            # comma it would render as a stray mid-line break
+                            if _li < len(_g) - 1 and _m and _body.rstrip()[-1:] in ('.', '!', '?'):
                                 _body += '[' + _m.group(1) + ']'
                             _bodies.append(_body)
                         _tag = _final if _gi == len(_groups) - 1 else 'r'
@@ -294,6 +308,25 @@ def reflow_text(text):
                     out.extend(prefix); out.extend(rest)
         else:
             out.append(lines[i]); i += 1
+    # short-line merge pass: a stranded short line cannot merge upward
+    # (the previous line is already at the margin) but it can absorb the
+    # next line when both are plain prose in the same message and the pair
+    # still fits on one line
+    def _bt(l):
+        m = ENDTAG.search(l)
+        return ENDTAG.sub('', l).rstrip(), (m.group(1) if m else None)
+    merged = []
+    for l in out:
+        if merged:
+            pb, pt = _bt(merged[-1]); cb, ct = _bt(l)
+            if (pt == 'r' and pb and cb and ct and len(pb) + 1 + len(cb) <= MAXSEG
+                    and not merged[-1].lstrip().startswith((';', '*', '@'))
+                    and not l.lstrip().startswith((';', '*', '@', '"', '('))
+                    and '[link' not in merged[-1] and '[link' not in l):
+                merged[-1] = pb + ' ' + cb + '[' + ct + ']'
+                continue
+        merged.append(l)
+    out = merged
     res = '\n'.join(out)
     if trailing_nl:
         res += '\n'
