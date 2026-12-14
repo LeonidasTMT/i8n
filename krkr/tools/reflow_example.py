@@ -168,7 +168,15 @@ def _wrap_embedded(line):
                 cur[-1] = (cur[-1][0], True)
         w = v
         if cur and width(cur + [(w, gl)]) > MAXSEG:
+            # a tag must not dangle at line end when the glued prose word
+            # bound to it overflows: carry the tag down with the word
+            _carry = None
+            if gl and cur[-1][0].startswith('['):
+                _carry = cur.pop()
             flush('r')
+            if _carry is not None:
+                cur.append((_carry[0], False))
+                gl = True
         cur.append((w, gl))
         # is there prose after this run?
         has_more = any(k == 'prose' for k, _, _ in items[idx + 1:])
