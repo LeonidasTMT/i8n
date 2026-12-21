@@ -76,3 +76,19 @@ General rule for any visual QC capture of a game or app under test:
   geometry (scrolling, clipping, letterbox size) from a capture unless the
   capture script is DPI-aware AND the capture size equals the panel
   resolution.
+
+## Adversarial review pass (two-task separation)
+
+Review and fix are DIFFERENT tasks with different outputs:
+
+- REVIEWER challenges every line (never edits). For each line, at least one
+  attack from the taxonomy must be attempted: referent/subject mapping,
+  transitivity & agency, voice & evidential, staging & line-split mapping,
+  register/voice tier, terminal & punctuation mirroring, DROPPED modifier
+  (adverb/degree like 結構/なんとかして), ADDED material not in raw, and
+  compound-evaluation splitting. Output = challenge list, not fixes.
+- FIXER adjudicates each challenge against the raw parse, then applies or
+  dismisses. A dismissal requires a stated parse reason; a KEEP with no
+  challenge attempted is a failed review.
+- The reviewer's stance is guilty-until-proven-innocent: the burden is on the
+  tr to survive the attack, not on the reviewer to find it broken.
