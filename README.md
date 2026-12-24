@@ -17,6 +17,7 @@ Each subfolder is one engine family and contains:
 |--------|--------|--------|
 | [`krkr/`](krkr/) | **KiriKiri / KAG** (`.tjs` engine UI, `.ks` scenario, `.txt` story, `data.xp3`) | proven on a shipped patch |
 | [`unity/`](unity/) | **Unity / Mono** (managed DLL `#US` heap, `.assets` incl. scenario TextAsset CSVs, baked images) | proven on a shipped native build (full JP→EN; no mod in final build) |
+| [`rpgmaker/`](rpgmaker/) | **RPG Maker MV / NW.js** (plain JSON `www/data` event lists, `System.json` terms, `plugins.js` params, LZ saves) | proven on a shipped bundle patch (RJ316854) |
 
 Engine-independent:
 
@@ -24,7 +25,7 @@ Engine-independent:
 |--------|------|--------|
 | [`harness/`](harness/) | **Translation Harness** — generic project dashboard + record backend (RAW→…→FN line state, submissions, lint lifecycle, git association) with hardening gates G1–G5 (seed preflight, reseed guard, mutation gate, closeout check, PID lockfile). Canonical copy; distributed via `template/management/dashboard/`. | generalized fork of the ikusei v2.0 harness, 40 hermetic tests |
 
-> More engines will be added as they're tackled (e.g. Ren'Py, Tyrano, MML, NW.js/Almight).
+> More engines will be added as they're tackled (e.g. Ren'Py, Tyrano, MML).
 > The top level stays an index; each engine is self-contained.
 
 `plans/` holds dated project plans and repo reviews:
