@@ -31,3 +31,11 @@ trip; all are now checked.
    and choice windows.
 9. **Saves are LZ, not text.** Gate resolution and test states go through
    `lz-string`; editing an rpgsave as text corrupts it silently.
+10. **The first pass walks event lists only.** Settings/options UI never
+    appears in the Map/CommonEvents dump because it is config-driven: it is
+    rendered straight from `System.json` `terms.messages.*` (e.g.
+    `commandRemember` = コマンド記憶), from `plugins.js` parameter values
+    (option labels, `triggerButton` names), and from JA header comment blocks
+    in `js/plugins/*.js` that plugins echo as control hints. The engine-order
+    dump is blind to all three by construction — grep those surfaces
+    separately or they ship untranslated.

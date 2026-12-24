@@ -60,9 +60,12 @@ changes need a game relaunch; `www/data` changes do not.
 
 ## 7. QC
 
-Grep `www/data` for residual JP outside known name fields; re-run the dedup
-dumps so they reflect new EN; playtest screenshots for layout (long EN lines
-in fixed-width windows); verify every applied row kept its inline tags.
+Grep `www/data` for residual JP outside known name fields — and grep the
+config-driven surfaces the dump never sees (`System.json` terms,
+`plugins.js` params, `js/plugins/*.js` JA header blocks; see QC item 10);
+re-run the dedup dumps so they reflect new EN; playtest screenshots for
+layout (long EN lines in fixed-width windows); verify every applied row kept
+its inline tags.
 
 ## Ship
 
