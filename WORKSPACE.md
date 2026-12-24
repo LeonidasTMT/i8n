@@ -25,16 +25,7 @@ project; engine-agnostic.
     rewrite every reference, regression-test, then re-run the test until it
     says yes.
 
-### The herai case (why this rule exists)
-
-The Unity tool `herai-extractinject-unity.exe` lived for weeks in a scratch
-sandbox and two live scripts pointed at it by absolute path. Deleting the
-sandbox per contract would have broken the pipeline. Fix: moved exe + pdb +
-patched source into `tools/herai/`, moved the build runbook into docs, rewrote
-the two references, regression-tested (exe runs from the new path). The sandbox
-then became pure scratch and was deleted safely.
-
-**General rules derived from it:**
+### Tool-pinning rules
 
 - Pin tools by **sha256** when there's no version number (local builds), and
   reference them by a path *inside* the repo — never an absolute path into a
@@ -44,17 +35,12 @@ then became pure scratch and was deleted safely.
 
 ## Scratch hygiene: evidence vs trash
 
-The 20GB incident: three verify runs each copied the full game `Data` tree
-(6.4 GB × 3 ≈ 19 GB) into the workspace as working dirs for content-level
-verification. The verifies were GREEN and their reports committed — the copies
-were pure regenerable scratch, and the folder had grown to 20 GB, *larger than
-the game itself*.
-
 Rules:
 
 - **Regenerable = deletable.** Anything rebuildable from source + final state
   (full game-tree copies, per-run extract dumps, `bin/`/`obj/`) is scratch.
   Keep on disk if you like; never commit it; delete when the check passes.
+  A verify run that copies the whole game tree must clean up after GREEN.
 - **Evidence = small and non-regenerable**: reports, before/after decompiled or
   IL text of *what was patched*, verify logs, final-state JSON. This goes in
   git.

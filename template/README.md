@@ -1,18 +1,37 @@
 # Project template — new translation workspace
 
 Instantiation of the standard workspace for a new JP→EN project. Copy this
-folder as the **repo root** of the new project, rename, and fill in.
+folder as the **repo root** of the new project, rename, and fill in. The
+template starts **empty on purpose**: every placeholder says "to be
+established". Do not carry knowledge from previous games into a new project —
+a populated template is accidental bias.
 
 The two governing doctrines live one level up in this library:
 `../TRANSLATION.md` (content) and `../WORKSPACE.md` (structure). **Copy both
 into `01. docs/` of the new project** — a project repo must not depend on
 anything outside itself (straggler-deletability).
 
+## Root files (fill these first)
+
+| File | Purpose |
+|---|---|
+| `PROJECT.md` | title, languages, engine, objective, source location, constraints |
+| `STATUS.md` | phase, done / in progress / blockers, next action |
+| `GLOSSARY.md` | approved names, places, terms, translations |
+| `STYLE_GUIDE.md` | project-specific English style and exceptions |
+| `DECISIONS.md` | dated translation decisions and their rationale |
+| `CHARACTERS.md` | names, pronouns, speech patterns, voice distinctions |
+| `AGENTS.md` | workspace contract for agents operating here |
+
+A fresh agent entering an existing project reads `PROJECT.md` + `STATUS.md`
+and knows what the project is, what happened, and what to do next. Nothing
+else may be required for handoff.
+
 ## Layout (standard order; numbered for sort)
 
 | Area | Role |
 |---|---|
-| `01. docs/` | Project docs: pipeline doc, build runbook, adaptation doc, doctrine copies |
+| `01. docs/` | Project docs: pipeline doc, build runbook, doctrine copies |
 | `02. research/` | Research facts + source registry (SHA256 of untouched originals) |
 | `03. extraction/` | Extraction workbench: per-stage apply reports, pre/post extracts |
 | `04. translations/` | Catalog (per-entry JP→EN with stage provenance), glossary, mapping docs |
@@ -24,20 +43,5 @@ anything outside itself (straggler-deletability).
 | `tools/` | Tool sources + pinned binaries (sha256 when there's no version number) |
 | `work/` | Scratch: backups, QC runs, per-run workdirs. Deletable by definition |
 
-Root files: `AGENTS.md` (workspace contract), plus per-project docs as needed:
-README, TRACKER, LESSONS, HANDOFF, TRANSLATOR_BIBLE (style / characters /
-locked terms).
-
-## Instantiation checklist
-
-1. Copy this folder → new repo root (keep dotfiles; add `.gitignore`).
-2. Copy `../TRANSLATION.md` + `../WORKSPACE.md` into `01. docs/`.
-3. Fill in the `AGENTS.md` header: game, engine, version, install paths.
-4. Populate `02. research/sources/source_registry.csv` from the untouched
-   build — SHA256 of every file you might touch (one-shot; re-run only when
-   the source changes).
-5. Build tools under `tools/`; pin by sha256; never reference absolute paths
-   outside the repo.
-6. Keep `work/` clean per WORKSPACE.md: regenerable = deletable; verify-run
-   workdirs cleaned after GREEN; workspace must stay ≪ game install size.
-7. Run the pre-ship checklist (WORKSPACE.md) before releasing.
+Game-specific knowledge (plot, characters, decisions, progress) lives in the
+root files and `04. translations/` above — never in the i8n library.

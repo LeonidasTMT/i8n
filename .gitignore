@@ -6,3 +6,6 @@ __pycache__/
 *.xp3
 extracted/
 out/
+__pycache__/
+.pytest_cache/
+*.pyc

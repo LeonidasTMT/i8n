@@ -11,7 +11,7 @@ chain still holds.
 
 **Provenance:** forked from `ikusei_i18n/management/dashboard` (Translation
 Harness v2.0, 35 tests) on 2026-12-11 and generalized + hardened per
-[`../plans/2026-12-11_harness_hardening.md`](../plans/2026-12-11_harness_hardening.md).
+[`../archive/plans/2026-12-11_harness_hardening.md`](../archive/plans/2026-12-11_harness_hardening.md).
 This folder is the **canonical copy**; `../template/management/dashboard/` is a
 synced distribution copy (workspace repos must be self-contained). When upgrading
 one, upgrade the other and re-run the tests in both places. `VERSION` holds the

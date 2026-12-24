@@ -188,16 +188,17 @@ note it — don't override the author silently.
 
 ## The editorial pass is QC — not a mechanical sweep
 
-Owner expectation (Ura Akiba, 2026-06): "QC" means a **true editorial review of
-every translation against the RAW**, not running linters. Mechanical checks
-(coverage, encoding, tag counts, JP-leftover scans) catch drift; they cannot
-catch a faithful-looking sentence that mistranslates the source. The editorial
-pass is therefore mandatory before sign-off and must:
+"QC" means a **true editorial review of every translation against the RAW**,
+not running linters. Mechanical checks (coverage, encoding, tag counts,
+JP-leftover scans) catch drift; they cannot catch a faithful-looking sentence
+that mistranslates the source. The editorial pass is therefore mandatory
+before sign-off and must:
 
 1. **Read every line RAW-vs-TR.** Dump RAW/TR pairs per unit and actually read
    them; check for omissions, additions, speaker/tense errors, register,
-   marker fidelity (`[emb]`/`[r]`/`[e1]`/`[e2]`/links), ellipsis and pause
-   structure. "Better writing" never outranks faithful transfer.
+   marker fidelity (the project's inline markers, per the engine doc),
+   ellipsis and pause structure. "Better writing" never outranks faithful
+   transfer.
 2. **Sweep glossaries from the RAW inventory,** not memory: grep the source for
    each recurring key term (e.g. 犯す) and verify one gloss corpus-wide.
 3. **Verify structural oddities against the source,** never from the dump
@@ -215,4 +216,5 @@ pass is therefore mandatory before sign-off and must:
 A mechanical-only QC that reports "0 issues" while a `今までの` renders as
 "the old way" has not QC'd anything.
 
-Edit/QC pass expectations: see `QC_PASS.md` (repo root).
+Mode definitions and checklists: `TASK_MODES.md`. Engine-specific QC
+mechanics live in the engine's QC doc.
