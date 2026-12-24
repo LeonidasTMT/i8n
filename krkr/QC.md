@@ -127,7 +127,7 @@ narratives (which game, which line, what went wrong) live in
 - **Don't translate what isn't shown:** error/debug/internal strings stay as-is
   unless the user asks.
 
-## KAG block mechanics (full-corpus pass, archived as archive/QC_PASS_uraakiba_2026-12-14.md)
+## KAG block mechanics
 
 - **Read at BLOCK level, never line level.** `make_patch.reconstruct` swaps each
   source line for the unit's ed line and `reflow_text` concatenates all
@@ -145,7 +145,9 @@ narratives (which game, which line, what went wrong) live in
   line starts a NEW KAG message and must begin capitalized; lines inside an
   `[r]` block keep lowercase continuation. Sweep: any ed starting lowercase
   whose predecessor ends `[e1]`/`[e2]` is a bug.
-- **Deploy verification, every pass:** `python tools/krkr/make_patch.py`
-  (MAXSEG=54) → patch.xp3 beside the exe; byte-verify representative fixed
-  strings present/absent in patch.xp3; restart the dashboard harness
-  (`server.py --port 8391`) and confirm `/api/lines` serves the new ed text.
+- **Deploy verification, every pass:** run the project's patch builder
+  (workspace `tools/krkr/make_patch.py`, MAXSEG = the measured engine cap,
+  51 half-width chars per segment) → patch.xp3 beside the exe; byte-verify
+  representative fixed strings present/absent in patch.xp3; restart the
+  dashboard harness and confirm its line API serves the new ed text.
+- Incident record for this engine: `archive/case_studies/krkr.md`.

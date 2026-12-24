@@ -123,7 +123,8 @@ Rules that make this safe:
 
 Japanese is measured in **half-width** units (a kanji = 2). The engine renders a
 fixed-width box; English must wrap so no rendered line exceeds that budget (here
-≤ 48 half-width chars per segment). See `tools/reflow_example.py`.
+≤ 51 half-width chars per segment — the measured engine cap; see
+`tools/reflow_example.py` MAXSEG).
 
 The re-flower:
 - sources from the **clean pre-reflow backup** (original long lines), never from
@@ -215,9 +216,9 @@ All KAG2 save containers share one layout: **[optional BMP thumbnail] + a
 
 Two file families differ only in what precedes the header:
 
-- **Bookmark files** (`dataN.bmp`, `data999.ksd`): a BMP thumbnail (in this
-  game the header starts at byte 112950, stream at 112971 — the loader's fixed
-  `o<offset>` mode), then header + stream. Serialized at save time: current
+- **Bookmark files** (`dataN.bmp`, `data999.ksd`): a BMP thumbnail (the loader
+  reads it at a fixed offset declared by the header, its `o<offset>` mode),
+  then header + stream. Serialized at save time: current
   page/label display name, window caption, right-click menu captions.
 - **System variable files** (`datasu.ksd`, `datasc.ksd`): header + stream from
   byte 0 (no thumbnail).

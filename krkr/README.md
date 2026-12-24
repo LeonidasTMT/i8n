@@ -3,8 +3,8 @@
 **KiriKiri** ("kag") is a visual-novel engine. Its scripts use the `KAG*` class
 family (`KAGMenu`, `KAGMenuItem`, …), which is why the code reads as KAG even
 when files carry `.tjs` extensions. Everything below was proven on a real
-shipped patch (14 story scenes + 6 scenario UI scripts + 4 engine UI scripts,
-24-entry `patch.xp3`).
+shipped patch (story scenes plus scenario and engine UI scripts in one
+`patch.xp3`; historical validation record in `archive/case_studies/krkr.md`).
 
 ## Where text lives in a KiriKiri game
 

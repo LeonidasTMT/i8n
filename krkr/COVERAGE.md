@@ -7,7 +7,7 @@ during inventory (WORKFLOW §1), translate against it, and verify the rendered
 patch against it before shipping (WORKFLOW §6). Skipping any item here is what
 makes a patch look "half translated."
 
-Two rules make this safe (details in QC.md #12–13):
+Two rules make this safe (details in QC.md, checklist and rules sections):
 
 1. **Coverage = a JP scan of the *rendered* patch, never a unit-line count.**
 2. **Extract RAW from source bytes; never hand-type Japanese.**

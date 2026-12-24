@@ -41,7 +41,8 @@ are derived.
 ## 4. MTL then edit
 
 Batch machine-translate the RAW rows offline, then run the edit pass against
-the governing gate (`i8n/prompts/EDITORIAL_PROMPT.md`): structure and
+the governing gate (`prompts/EDITORIAL_PROMPT.md` + `prompts/EDITORIAL_CHECKLIST.md`):
+structure and
 communicative function before English quality; two-pass parse check
 (transitivity, を path vs direction, voice, らしい/んだ evidentials, tense
 stance, subject/staging, name/self-reference, terminals). The MTL row is only

@@ -1,9 +1,9 @@
-# QC — lessons learned (RJ316854)
+# QC — RPG Maker MV
 
-Mistakes actually made, in the order they were made. Each one cost a round
-trip; all are now checked.
+Rules from verified incidents; the incident record lives in
+`archive/case_studies/rpgmaker.md`.
 
-1. **Review TSV rows eat inline tags.** A findings row lost its `\n<Bell>`
+1. **Review TSV rows eat inline tags.** A findings row lost its `\n<Name>`
    tag and left a stray trailing quote; the EDITED never landed because the
    catalog row's `edited` was null. Verify tags and quotes on every applied
    row, and confirm the catalog field actually changed (`db.cjs get-field`).
@@ -14,12 +14,11 @@ trip; all are now checked.
 3. **plugins.js rewrites drop the opening bracket.** Twice the generated array
    lost its leading `[`. Re-parse from `src.indexOf('[{')`, count entries,
    and confirm the file parses before shipping.
-4. **Dead gates are real content.** Franz's village conversation is gated on
-   variable 122 == 5, which no event ever sets (only his own page 3 sets 9,
-   and page 3 needs 8). Unreachable in normal play — translate anyway and
-   note it in the release post, or players will think lines are missing.
-5. **Review unique lines, not occurrences.** Map007/008 are the same 11
-   strings repeated per encounter; per-occurrence review burns compute for
+4. **Dead gates are real content.** A page gated on a variable no event ever
+   sets is unreachable in normal play — translate it anyway and note it in the
+   release post, or players will think lines are missing.
+5. **Review unique lines, not occurrences.** Repeated encounter maps collapse
+   to a handful of unique strings; per-occurrence review burns compute for
    nothing. Dedup first (`tools/dedup_dump.cjs`), review the uniques.
 6. **Plugin surfaces are player-visible.** Option-menu labels, trigger-button
    names, toggle labels and JA header hint blocks all render in game; grep

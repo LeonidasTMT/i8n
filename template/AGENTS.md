@@ -3,8 +3,9 @@
 ## Contract
 
 This workspace follows the standard tree and the straggler-deletability
-contract (`01. docs/WORKSPACE.md`) and the translation doctrine
-(`01. docs/TRANSLATION.md`).
+contract and the translation doctrine. Their copies land in `01. docs/`
+at instantiation (from the i8n library's `WORKSPACE.md` and `TRANSLATION.md`);
+until then those paths do not exist here.
 
 - Required files live in designated folders only; every directory outside the
   standard tree must be deletable.
