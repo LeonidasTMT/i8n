@@ -60,6 +60,17 @@ independently → edit immediately → second-pass QC against the Japanese and a
 English → validate structure and save → proceed. No backlog, no editing from
 memory of earlier scenes; revisit source files when earlier context matters.
 
+## Adversarial separation (review vs fix)
+
+Review and fix are different tasks. The reviewer challenges every line —
+referent/subject mapping, transitivity and agency, voice and evidentials,
+staging and line-split mapping, register tier, terminal and punctuation
+mirroring, dropped modifiers, added material, compound-evaluation splitting —
+and outputs a challenge list, not fixes. The fixer adjudicates each challenge
+against the raw parse; a dismissal needs a stated parse reason; a KEEP with no
+challenge attempted is a failed review. The burden is on the existing
+translation to survive the attack.
+
 ## QC after each scene
 
 Accuracy (meaning, nuance, additions, omissions), English quality, contextual

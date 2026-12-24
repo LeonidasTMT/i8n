@@ -148,6 +148,20 @@ a line, the line is not done.
   Translate text *within* the structure; don't restructure or rewrap beyond what
   the engine/encoding strictly requires (and if you must, say why).
 
+## Rendering decisions (engine-independent)
+
+- **Terminal punctuation mirrors the raw:** a raw dialogue ending in a complete
+  particle (よ/ね/です/ですか) gets an English terminal mark; a raw line trailing
+  off (…/と/けど/なんて/もう/て) keeps the trailing form. Mirror, don't invent.
+- **Span dialogue quotes:** opening quote on the line the raw opens on, closing
+  quote on the line the raw closes on; never reopen mid-span.
+- **Elongation** (drawn vowels ぅぅ/ー/やぁ etc.): English elongates by repeating
+  the word's own final vowel letters (pleeease, nooooo, goooood, haaaah). Never
+  hyphen + new vowel, never a consonant/w-tail unless the raw itself is a
+  consonant or w-sound. Mirror the raw's vowel, not its mora count.
+- **Multi-word evaluations** (評価 compounds and similar) parse as ONE English
+  sense, not per-character glosses.
+
 ## Hold conventions steady (incl. honorifics)
 
 - Numbers, dates, units, punctuation: pick one convention per project and keep it.

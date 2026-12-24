@@ -24,6 +24,11 @@ don't repeat. "Look out for" items are general JP→EN traps.
 - [ ] **Functional syntax preserved:** hotkeys `(&S)` unique & consistent, tabs
       `\t`, file filters `(*.bmp)|*.bmp`, KAG tags `[r]/[e1]/[e2]`, `[link]`,
       format placeholders (`%s`, `{0}`).
+- [ ] **Quote and terminator counts per line:** raw 「+」 count vs ED `"` count
+      after stripping `[...]` tags (span-dialogue distributed by message
+      state); terminal punctuation inside closing quotes before any end tag.
+- [ ] **CP932 encode** every touched string; fabrication/repetition scan
+      adjudicated line by line.
 - [ ] **Width budget respected:** no rendered story line exceeds the half-width
       cap; speaker labels still on their own line.
 - [ ] **Re-extract what you built** and verify from disk after copying to the

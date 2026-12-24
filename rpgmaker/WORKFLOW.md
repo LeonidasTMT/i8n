@@ -59,9 +59,8 @@ writes EDITED rows, and reverse-patches `www/data` in place. `--dry` first.
 
 MV's message window wraps at display time, so deploy-time rewrap was never
 needed in the proven run; if a playtest shows a line clipped or badly
-engine-wrapped, rewrap that line by hand. The rewrap core (`reflow_text`) is
-KAG-lineage: `krkr/tools/reflow_example.py` in this repo, the live one in the
-KAG workspaces' `tools/krkr/make_patch.py`. Install =
+engine-wrapped, rewrap that line by hand at deploy time (shorten or break the
+line; no external tool required). Install =
 copy patched `www/data` and `www/js` into the game bundle. `plugins.js`
 changes need a game relaunch; `www/data` changes do not.
 

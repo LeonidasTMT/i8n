@@ -32,8 +32,10 @@ improve it.
   audit dropped subjects, echo chains, nominalizer referents.
 - Explain material changes; adjudicate every finding (fix or dismiss-with-
   reason). A pass with open items is not finished.
-- Scene-level gate and two-pass parse check: `SCENE_WORKFLOW.md`.
-- Full editorial gate for whole-script passes: `prompts/EDITORIAL_PROMPT.md`.
+- Scene-level methodology and the two-pass parse check: `prompts/EDITORIAL_PROMPT.md`
+  + `prompts/EDITORIAL_CHECKLIST.md` (the canonical scene gate).
+- Full editorial gate for whole-script passes: same prompt, applied per scene
+  in order.
 
 ## QC
 
@@ -41,8 +43,11 @@ Purpose: verify a translation is ready for integration or release.
 
 - Fidelity against source; omissions and additions; names and terminology;
   character-voice consistency; formatting and structural integrity.
-- Mechanical sweep first (script, not eyes): tag multisets vs raw, terminal
-  punctuation, banned register words, stray brackets, UI string length.
+- Mechanical sweep first (script, not eyes), qualified by engine: tag
+  multisets vs raw, terminal punctuation, banned register words, stray
+  brackets, UI string length — apply the checks the engine's own QC doc
+  defines (inline-control-tag engines get tag/bracket checks; engines without
+  inline tags skip them).
 - Deploy verification: rebuild the patch, byte-verify representative fixed
   strings, restart the harness and confirm it serves the new text.
 - Report unresolved issues separately from confirmed errors.

@@ -10,8 +10,8 @@ demonstrable recurring error, it does not belong here.
 
 - **Reusable knowledge (this repo):** translation doctrine (`TRANSLATION.md`),
   workspace contract (`WORKSPACE.md`), task-mode definitions and checklists
-  (`TASK_MODES.md`), the scene gate (`SCENE_WORKFLOW.md`), the editorial
-  prompt (`prompts/EDITORIAL_PROMPT.md`), per-engine folders (`krkr/`,
+  (`TASK_MODES.md`), the editorial prompt and checklist
+  (`prompts/EDITORIAL_PROMPT.md`, `prompts/EDITORIAL_CHECKLIST.md`), per-engine folders (`krkr/`,
   `unity/`, `rpgmaker/`), shared tooling (`harness/`), the empty project
   template (`template/`).
 - **Project knowledge (the game's workspace, never here):** names, glossary,
@@ -33,10 +33,10 @@ demonstrable recurring error, it does not belong here.
    `CHARACTERS.md` stay empty until the character pass establishes them.
    Initialization is not a task mode — it precedes all three.
 3. Read `TASK_MODES.md` and pick the mode for the task at hand. Translation
-   follows `TRANSLATION.md`; editorial adds `SCENE_WORKFLOW.md` plus
-   `prompts/EDITORIAL_PROMPT.md` (core) and `prompts/EDITORIAL_CHECKLIST.md`
-   (per-line questions); `prompts/EDITORIAL_REFERENCE.md` only when a
-   justification is questioned; QC runs its own checklist and modifies nothing.
+   follows `TRANSLATION.md`; editorial loads `prompts/EDITORIAL_PROMPT.md`
+   (core) and `prompts/EDITORIAL_CHECKLIST.md` (per-line questions), and
+   `prompts/EDITORIAL_REFERENCE.md` only when a difficult decision requires
+   it; QC runs the applicable engine's QC doc and modifies nothing.
 4. Extract, translate, apply, verify with the engine's tools and the harness.
 5. Close out: update the project's `STATUS.md`; run the engine's QC doc.
 

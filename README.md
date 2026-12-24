@@ -11,7 +11,7 @@ a proven pipeline instead of re-deriving it. Agents: start at
 |--------|--------|--------|
 | [`krkr/`](krkr/) | **KiriKiri / KAG** (`.tjs` engine UI, `.ks` scenario, `.txt` story, `data.xp3`) | proven on a shipped patch |
 | [`unity/`](unity/) | **Unity / Mono** (managed DLL `#US` heap, `.assets` incl. scenario TextAsset CSVs, baked images) | proven on a shipped native build |
-| [`rpgmaker/`](rpgmaker/) | **RPG Maker MV / NW.js** (plain JSON `www/data` event lists, `System.json` terms, `plugins.js` params, LZ saves) | proven on a shipped bundle patch (RJ316854) |
+| [`rpgmaker/`](rpgmaker/) | **RPG Maker MV / NW.js** (plain JSON `www/data` event lists, `System.json` terms, `plugins.js` params, LZ saves) | proven on a shipped bundle patch |
 
 ## Global policy
 
@@ -21,9 +21,9 @@ a proven pipeline instead of re-deriving it. Agents: start at
   scratch hygiene, traceability.
 - [`TASK_MODES.md`](TASK_MODES.md) — translation / editorial / QC modes and
   their checklists; the boundaries between them.
-- [`SCENE_WORKFLOW.md`](SCENE_WORKFLOW.md) — per-scene editorial gate.
 - [`prompts/EDITORIAL_PROMPT.md`](prompts/EDITORIAL_PROMPT.md) — the
-  editorial review core (load only for editorial tasks), with
+  editorial review core and the canonical scene-level methodology (load only
+  for editorial tasks), with
   [`EDITORIAL_CHECKLIST.md`](prompts/EDITORIAL_CHECKLIST.md) (per-line and
   per-scene questions) and [`EDITORIAL_REFERENCE.md`](prompts/EDITORIAL_REFERENCE.md)
   (optional linguistic and defensibility material).
