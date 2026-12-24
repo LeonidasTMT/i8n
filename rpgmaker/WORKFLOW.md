@@ -1,6 +1,6 @@
 # WORKFLOW — RPG Maker MV
 
-The pipeline that produced the RJ316854 patch. Steps are ordered; each one
+The pipeline proven on a shipped MV bundle. Steps are ordered; each one
 leaves an artifact the next one reads.
 
 ## 0. Inventory
@@ -25,7 +25,8 @@ make sense in execution order; file order scrambles them and hides dead gates.
 
 `tools/dedup_dump.cjs` collapses the dumps to unique JP lines in first-
 appearance order, keeping an occurrence count and the ctx of first appearance.
-Repeated scenes collapse hard (RJ316854 Map007: 372 engine lines → 11 unique).
+Repeated encounter scenes collapse hard (one map's 372 engine lines became 11
+unique strings; measured collapse in `archive/case_studies/rpgmaker.md`).
 **Review and translate unique lines, never per-occurrence lines.**
 
 ## 3. Catalog
@@ -51,13 +52,13 @@ Findings arrive as TSV rows `dumpfile, line, jp, en_current, verdict,
 en_proposed, reason`. `tools/apply_review.cjs` resolves each row to catalog
 keys by JP + current EN (occurrence disambiguation when a string repeats),
 writes EDITED rows, and reverse-patches `www/data` in place. `--dry` first.
+(Findings rows and their adjudication record live in the project workspace.)
 
 ## 6. Reflow and install
 
 Message lines rewrap to ≤51 chars at deploy time. The rewrap core is
-`reflow_text` in the project workspace's `tools/krkr/make_patch.py` (proven
-copy: the RJ316854 workspace; the repo ships the KAG example at
-`krkr/tools/reflow_example.py`). Install =
+`reflow_text` in the project workspace's `tools/krkr/make_patch.py`; the repo
+ships the KAG example at `krkr/tools/reflow_example.py`. Install =
 copy patched `www/data` and `www/js` into the game bundle. `plugins.js`
 changes need a game relaunch; `www/data` changes do not.
 

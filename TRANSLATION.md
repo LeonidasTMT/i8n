@@ -111,14 +111,14 @@ a trailing-off utterance gets merged into one fluent sentence.
   faithfulness is the ceiling. When they collide, keep meaning and pauses,
   reword around them.
 
-Worked case (real line, first-time scene):
+Worked case (neutral illustration):
 
-- Source: `……これで……最後まで、できた……お兄ちゃん……` — four pause points.
-- Bad final: `"...So I really did make it all the way through, Onii-chan..."`
+- Source: `……これで……最後まで、できた……ね……` — four pause points.
+- Bad final: `"...So I really did make it all the way through, hey..."`
   — "So" flattens ここで's instrumental function, "really" adds emphasis the
   source lacks, and two of the four pauses are gone (one deleted, one demoted
   to a coordinating comma).
-- Fixed: `"...With this... I did it all the way... Onii-chan..."`
+- Fixed: `"...With this... I did it all the way... right..."`
   — same four pause points at corresponding positions, plain past, no additions.
 
 The check is mechanical: align source/target, count pause points, verify each
@@ -133,10 +133,10 @@ a line, the line is not done.
 - Determine the antecedent from **context**: surrounding lines, who is speaking,
   what was just mentioned, and scene logic. Don't guess.
 - Watch the **"you" trap**: a line that *reads* like it's addressing "you" is often
-  actually about *it / he / she*, or an inanimate/abstract thing. Real case: a line I
-  rendered as *"you're coming out"* was actually 射精 (`detchau`, ejaculation) — i.e.,
-  **"it's coming out"** (semen), not a person. The surrounding scene made it
-  unambiguous; the error came from translating the line in isolation.
+  actually about *it / he / she*, or an inanimate/abstract thing. A line rendered
+  as *"you're coming out"* may in fact be about a substance or event — "it's
+  coming out" — not a person. The surrounding scene makes it unambiguous; the
+  error comes from translating the line in isolation.
 - If the reference stays genuinely undecidable, prefer the reading consistent with
   scene logic and flag it; keep it as neutral/correct as possible.
 - Record resolved references in the character doc so they stay **consistent**
@@ -176,10 +176,10 @@ a line, the line is not done.
 When you present source lines for human review (tables, dumps), quote them **complete
 and verbatim** — no trimming leading/trailing fragments to fit a cell. The reviewer
 works from *your* extraction and usually has no independent access to the source;
-a truncated JP cell reads as missing content. Real case: trimmed interjections
-`ん……っ……はぁ` and a leading `動かないで` fragment were both read as "not in the JP"
-— false flags on lines that were actually fine. If a line is too long for the medium,
-say what was cut or split it — never silently elide.
+a truncated JP cell reads as missing content. Trimmed interjections and
+leading fragments have both been read as "not in the JP" — false flags on lines
+that were actually fine. If a line is too long for the medium, say what was cut
+or split it — never silently elide.
 
 ## When you disagree with the source
 
@@ -200,16 +200,18 @@ before sign-off and must:
    ellipsis and pause structure. "Better writing" never outranks faithful
    transfer.
 2. **Sweep glossaries from the RAW inventory,** not memory: grep the source for
-   each recurring key term (e.g. 犯す) and verify one gloss corpus-wide.
+   each recurring key term and verify one gloss corpus-wide.
 3. **Verify structural oddities against the source,** never from the dump
    alone: continuation folds must trace to the adjacent RAW line; review dumps
-   must be regenerated from the authoritative field (`ed` when present, else
-   `tr`) — a stale dump silently reviews text that is no longer shipping.
+   must be regenerated from the authoritative field (the edited field when
+   present, else the translation field) — a stale dump silently reviews text
+   that is no longer shipping.
 4. **Adjudicate, don't accumulate.** Every lint finding ends in fix or
    dismissal-with-reason; every ambiguity gets a recorded verdict (keep/fix +
    why). A pass with "open items" is not finished.
-5. **Record corrections as editorial overrides** (separate `ed` field from
-   `tr`, actor + submission note) so the original translation and the review
+5. **Record corrections as editorial overrides** (a separate editorial field
+   beside the translation field, with actor + submission note) so the original
+   translation and the review
    both survive for audit; unchanged-but-reviewed lines are still certified so
    workflow state reaches `final`, not a permanent "awaiting edit".
 

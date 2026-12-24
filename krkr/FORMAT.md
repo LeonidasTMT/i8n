@@ -83,7 +83,7 @@ is never part of the lookup. Consequences:
 
 The same "most-recently-added wins" rule extends to any number of patch archives.
 Games that ship updates — or that you patch on top of an official patch — mount
-them in order: Akiba Idol's `Initialize.tjs` loops `for(var i=2;;i++)`, adding
+them in order: an `Initialize.tjs` that loops `for(var i=2;;i++)`, adding
 `patch2.xp3`, `patch3.xp3`, … while they exist, so the effective order is
 `data.xp3 < patch.xp3 < patch2.xp3 < …`. On a first release, ship the translation
 as the highest-numbered archive that is still free and every existing patch keeps

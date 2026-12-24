@@ -152,3 +152,22 @@ app/import_adapters/          csv/tsv/json → normalized rows
 app/frontend/                 index.html, app.js, styles.css
 tests/test_harness.py         40 hermetic tests
 ```
+## Traceability pattern (register set)
+
+- **One row per line** in a line register: id, unit, JP source, EN final,
+  stage/provenance, status. Everything else (dashboards, reports, release
+  manifests) is derived from this.
+- **"stage" means "last stage that wrote the field"** — provenance by
+  last-writer, not first-seen. Correcting a provenance tag must never change a
+  value; if it does, you've edited content, not metadata.
+- **Acceptance tests assert only verified facts.** If a claim isn't cheaply
+  checkable (e.g., "string X is in file Y"), verify it once forensically, then
+  assert exactly what's true — including negative assertions ("not present at
+  the live slot"). A test asserting an unverified fact will rot.
+- **Dashboard = projection of registers.** Build the UI from register data;
+  commit the generated store as provenance so the dashboard is reproducible and
+  diffable, not a separate source of truth.
+- **Release package = final state + apply tool + acceptance tests.** The
+  patcher consumes *state*, not history: clean install + final-state files →
+  patched build, gated by content-level re-extract diff (asset side) and
+  deterministic hash check (DLL side).

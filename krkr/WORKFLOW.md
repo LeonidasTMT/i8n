@@ -31,8 +31,8 @@ Inventory questions to answer before translating anything:
   unreachable files.
 - If a sibling fully-translated game's `patch.xp3` exists, **diff its entry list**
   against yours — a ready-made model for which `system/*.tjs` UI files a complete
-  patch must shadow (this is how Config/HistoryLayer/MainWindow/YesNoDialog were
-  caught missing on Ura Akiba).
+  patch must shadow (this is how missing UI shadows were caught in an earlier
+  pass; case study: `archive/case_studies/krkr.md`).
 - **Read any patch archive the game already ships.** A `patch.xp3` (or
   `patch2.xp3`, …) sitting next to `data.xp3` is usually an official update — bug
   fixes, a corrected title/`Config.tjs`, extra images. Extract and read it, and

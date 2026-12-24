@@ -50,9 +50,11 @@ symptom is a **black screen on that scene**.
   **REVERT_JP** (ID/key reference).
 - Classify by **decompiled call-site context**, not heuristics: read what the
   field is compared/looked-up against.
-- Real case: a bulk pass EN-ified 1,179 ID/key fields → one H-scene went black;
-  fixed by reverting exactly those fields to pristine JP (display fields kept EN),
-  verified clean, user playtest green.
+- Rule: never modify an identifier field without verifying its function in the
+  engine's lookup logic; a bulk EN-ification of ID/key fields blacks out the
+  scene they gate. Fix by reverting exactly those fields to pristine JP (display
+  fields keep EN) and re-verifying. (Incident record:
+  `archive/case_studies/unity.md`.)
 
 Also classify: player-visible vs internal/log/debug (leave the latter unless asked)
 and baked-image labels (paint, not text — separate art track).

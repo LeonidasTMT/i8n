@@ -116,11 +116,11 @@ don't repeat. "Look out for" items are general JP→EN traps.
 
 12. **"100% translated" was true of the units, not the files.** Units built by
    extraction translate the lines you extracted; line types the extractor skipped
-   stay JP with no error. On Ura Akiba the dashboard read "2326/2326 (100%)"
-   while ~282 player-visible lines had never been extracted: 274 inline
-   `[emb exp="sf.name"] は…` prose lines, 5 choice options (`１．…`), 3 `[big]`
-   lines. Rule: never trust a line count — measure coverage with a JP-leftover
-   scan of the **rendered** patch. An extractor that skips "tag lines" misses
+   stay JP with no error. In one pass the dashboard read 100% while hundreds of
+   player-visible lines had never been extracted: inline `[emb]` prose lines,
+   choice options and `[big]` lines (case study: `archive/case_studies/krkr.md`).
+   Rule: never trust a line count — measure coverage with a JP-leftover scan of
+   the **rendered** patch. An extractor that skips "tag lines" misses
    tag+prose hybrids (`[emb …]` + prose on one line): a line starting with `[`
    is not automatically non-prose.
 

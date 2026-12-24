@@ -45,3 +45,10 @@ else may be required for handoff.
 
 Game-specific knowledge (plot, characters, decisions, progress) lives in the
 root files and `04. translations/` above — never in the i8n library.
+## Documentation discipline
+
+Only the essential project documents above are created by default. Additional
+documents (trackers, lessons files, handoff notes) require a specific
+operational purpose before they exist; a discovery does not justify a new
+file. Project-specific knowledge goes into the six root files and
+`04. translations/`, never into a new markdown document by habit.

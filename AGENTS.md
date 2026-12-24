@@ -33,9 +33,10 @@ demonstrable recurring error, it does not belong here.
    `CHARACTERS.md` stay empty until the character pass establishes them.
    Initialization is not a task mode — it precedes all three.
 3. Read `TASK_MODES.md` and pick the mode for the task at hand. Translation
-   follows `TRANSLATION.md`; editorial adds `SCENE_WORKFLOW.md` and, for
-   whole-script passes, `prompts/EDITORIAL_PROMPT.md`; QC runs its own
-   checklist and modifies nothing.
+   follows `TRANSLATION.md`; editorial adds `SCENE_WORKFLOW.md` plus
+   `prompts/EDITORIAL_PROMPT.md` (core) and `prompts/EDITORIAL_CHECKLIST.md`
+   (per-line questions); `prompts/EDITORIAL_REFERENCE.md` only when a
+   justification is questioned; QC runs its own checklist and modifies nothing.
 4. Extract, translate, apply, verify with the engine's tools and the harness.
 5. Close out: update the project's `STATUS.md`; run the engine's QC doc.
 

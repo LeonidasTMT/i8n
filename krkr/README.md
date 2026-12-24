@@ -58,7 +58,7 @@ original in-archive path (bare name for root-level shadowing). See
 
 KiriKiri's full search order is `data-folder < data.xp3 < patch.xp3 <
 patch2.xp3 < patch3.xp3 < …` (most-recently-added wins), and games routinely
-mount extra patch archives — Akiba Idol's `system/Initialize.tjs` runs
+mount extra patch archives — e.g. a `system/Initialize.tjs` that runs
 `for(var i=2;;i++)` and mounts `patch2.xp3`, `patch3.xp3`, … whenever they
 exist. So:
 

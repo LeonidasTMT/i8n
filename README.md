@@ -23,7 +23,10 @@ a proven pipeline instead of re-deriving it. Agents: start at
   their checklists; the boundaries between them.
 - [`SCENE_WORKFLOW.md`](SCENE_WORKFLOW.md) — per-scene editorial gate.
 - [`prompts/EDITORIAL_PROMPT.md`](prompts/EDITORIAL_PROMPT.md) — the
-  whole-script editorial review prompt (load only for editorial tasks).
+  editorial review core (load only for editorial tasks), with
+  [`EDITORIAL_CHECKLIST.md`](prompts/EDITORIAL_CHECKLIST.md) (per-line and
+  per-scene questions) and [`EDITORIAL_REFERENCE.md`](prompts/EDITORIAL_REFERENCE.md)
+  (optional linguistic and defensibility material).
 
 ## Tooling and template
 

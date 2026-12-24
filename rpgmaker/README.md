@@ -1,7 +1,7 @@
 # RPG Maker MV / NW.js — JP→EN workflow
 
-Proven on RJ316854 (見習い魔女と魔物退治, かんてら屋): full dialog + UI
-translation of an RPG Maker MV bundle shipped as an NW.js folder.
+Proven on a shipped RPG Maker MV bundle (NW.js folder): full dialog + UI
+translation. Incident record: `archive/case_studies/rpgmaker.md`.
 
 An RPG Maker MV game is not an archive game: everything player-visible lives
 as plain JSON and JS under `www/`. That makes this the easiest engine family to
@@ -22,9 +22,7 @@ backslashes, tags and array brackets.
 
 ## Where the proven copy lives
 
-Project workspace `RJ316854_i8n`: engine-order dumps under
-`work/editorial/seq/`, catalog under `catalog/`, apply pipeline
-`work/apply_review.cjs`, forum draft `work/rj316854_forum_post.md`. The
-shipped bundle is the twin runtime folder `RJ316854/` (Game.exe + `www/`);
-shipping that folder ships the translation, because every change lands in
-`www/data` and `www/js`.
+The proven project workspace keeps engine-order dumps, the catalog and the
+apply pipeline; the shipped bundle is a self-contained NW.js folder, and
+shipping it ships the translation because every change lands in `www/data`
+and `www/js`. See the case study for the concrete paths of the proven run.

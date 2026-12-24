@@ -2,8 +2,7 @@
 
 `TRANSLATION.md` is the doctrine for *content*. This file is its sibling for
 **project structure**: where files live, what may be deleted, and how to keep a
-translation workspace auditable. Generalized from the V_ikusei (Unity/Mono)
-project; engine-agnostic.
+translation workspace auditable. Engine-agnostic.
 
 ## The contract: straggler-deletability
 
@@ -71,25 +70,10 @@ Rules:
 
 ## Traceability pattern (what makes a workspace auditable)
 
-Generalized from the ikusei register set:
-
-- **One row per line** in a line register: id, unit, JP source, EN final,
-  stage/provenance, status. Everything else (dashboards, reports, release
-  manifests) is derived from this.
-- **"stage" means "last stage that wrote the field"** — provenance by
-  last-writer, not first-seen. Correcting a provenance tag must never change a
-  value; if it does, you've edited content, not metadata.
-- **Acceptance tests assert only verified facts.** If a claim isn't cheaply
-  checkable (e.g., "string X is in file Y"), verify it once forensically, then
-  assert exactly what's true — including negative assertions ("not present at
-  the live slot"). A test asserting an unverified fact will rot.
-- **Dashboard = projection of registers.** Build the UI from register data;
-  commit the generated store as provenance so the dashboard is reproducible and
-  diffable, not a separate source of truth.
-- **Release package = final state + apply tool + acceptance tests.** The
-  patcher consumes *state*, not history: clean install + final-state files →
-  patched build, gated by content-level re-extract diff (asset side) and
-  deterministic hash check (DLL side).
+The register / dashboard / release pattern is optional harness territory: its
+canonical description lives in `harness/README.md`. The workspace contract
+only requires that the line register exists, that everything else derives from
+it, and that acceptance tests assert verified facts.
 
 ## Checklist before shipping a workspace
 
