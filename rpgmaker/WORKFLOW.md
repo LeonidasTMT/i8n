@@ -25,9 +25,9 @@ make sense in execution order; file order scrambles them and hides dead gates.
 
 `tools/dedup_dump.cjs` collapses the dumps to unique JP lines in first-
 appearance order, keeping an occurrence count and the ctx of first appearance.
-Repeated encounter scenes collapse hard (one map's 372 engine lines became 11
-unique strings; measured collapse in `archive/case_studies/rpgmaker.md`).
-**Review and translate unique lines, never per-occurrence lines.**
+Repeated encounter scenes collapse hard — a map's worth of engine lines can
+reduce to a handful of unique strings (measured collapses: the proven run's
+case study). **Review and translate unique lines, never per-occurrence lines.**
 
 ## 3. Catalog
 

@@ -31,7 +31,7 @@ places:
 `parameters[0]` strings carry inline codes: `\n<Name>` name box, `\C[n]`
 color, `\I[n]` icon, `\N<n>` actor name, `\V[n]` variable, `\G` gold, `\\`
 literal backslash. They are part of the string: a translation that drops or
-reorders `\n<Bell>` loses the speaker box. Backslashes are JSON-escaped as
+reorders a `\n<Name>` tag loses the speaker box. Backslashes are JSON-escaped as
 `\\` in the file — naive rewrite scripts eat them (see QC).
 
 ## 3. `www/js/plugins.js` and `www/js/plugins/*.js`
