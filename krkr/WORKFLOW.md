@@ -1,6 +1,7 @@
 # KiriKiri translation workflow (extract → translate → verify → repack → ship)
 
-Proven end-to-end on a 25-entry `patch.xp3`. Every step has a tool in
+Proven end-to-end on a shipped KAG patch (historical validation; incident
+record in `archive/case_studies/krkr.md`). Every step has a tool in
 [`tools/`](tools/) and a verification gate. The invariant throughout: **only the
 bytes you intended change, and you can prove it.**
 

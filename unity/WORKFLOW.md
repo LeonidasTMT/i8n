@@ -1,7 +1,8 @@
 # Unity (Mono): JP→EN workflow (extract → translate → native re-bake → QC → verify)
 
 Proven end-to-end on a full JP→EN **native build** of a commercial Mono Unity game
-(≈2,800 asset string fields + scenario TextAsset CSVs + managed DLL `#US` strings).
+(historical validation at ≈2,800 asset string fields + scenario TextAsset CSVs +
+managed DLL `#US` strings; incident record in `archive/case_studies/unity.md`).
 No runtime mod in the shipped build — the game's own files hold the English.
 The invariant throughout: **only the bytes you intended change, and you can prove it.**
 

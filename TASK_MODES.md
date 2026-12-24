@@ -41,15 +41,16 @@ improve it.
 
 Purpose: verify a translation is ready for integration or release.
 
+Objectives, not tests — the engine's QC doc prescribes the actual mechanical
+checks:
+
 - Fidelity against source; omissions and additions; names and terminology;
   character-voice consistency; formatting and structural integrity.
-- Mechanical sweep first (script, not eyes), qualified by engine: tag
-  multisets vs raw, terminal punctuation, banned register words, stray
-  brackets, UI string length — apply the checks the engine's own QC doc
-  defines (inline-control-tag engines get tag/bracket checks; engines without
-  inline tags skip them).
-- Deploy verification: rebuild the patch, byte-verify representative fixed
-  strings, restart the harness and confirm it serves the new text.
+- Mechanical sweep first (script, not eyes): run exactly the checks the
+  engine's QC doc defines for its format; engines without inline control tags
+  run no tag checks.
+- Deploy verification per the engine's QC doc (rebuild, byte-verify
+  representative fixed strings, confirm the running build serves the new text).
 - Report unresolved issues separately from confirmed errors.
 - QC does not modify source content; it reports. Fixes go through editorial.
 
