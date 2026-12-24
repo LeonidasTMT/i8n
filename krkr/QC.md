@@ -221,3 +221,26 @@ don't repeat. "Look out for" items are general JP→EN traps.
   just source files — old saves outlive your patch.
 - **Don't translate what isn't shown:** error/debug/internal strings stay as-is
   unless the user asks.
+
+## KAG block mechanics (full-corpus pass, archived as archive/QC_PASS_uraakiba_2026-12-14.md)
+
+- **Read at BLOCK level, never line level.** `make_patch.reconstruct` swaps each
+  source line for the unit's ed line and `reflow_text` concatenates all
+  `[r]`-joined lines of an `[e2]` block into ONE word stream. Every seam where a
+  line ends mid-clause must be grammatical when concatenated: stranded
+  prepositional phrases, word-order wrecks, dangling relatives, subject-verb
+  disagreement all hide there. Join the ed lines (strip `[r]`) and read the
+  block as one paragraph before approving any line inside it.
+- **`[emb]` macros** may be dropped or relocated ONLY when the subject is
+  carried by an earlier line in the same block; never drop one on a line that
+  begins a new `[e2]` message (subjectless message = real bug).
+- **`[link]` regions are atomic** — never reflow between `[link]` and
+  `[endlink]`; `[eN]` end tags exactly as raw.
+- **Message-initial capitalization:** a line following an `[e1]`/`[e2]`-ended
+  line starts a NEW KAG message and must begin capitalized; lines inside an
+  `[r]` block keep lowercase continuation. Sweep: any ed starting lowercase
+  whose predecessor ends `[e1]`/`[e2]` is a bug.
+- **Deploy verification, every pass:** `python tools/krkr/make_patch.py`
+  (MAXSEG=54) → patch.xp3 beside the exe; byte-verify representative fixed
+  strings present/absent in patch.xp3; restart the dashboard harness
+  (`server.py --port 8391`) and confirm `/api/lines` serves the new ed text.
