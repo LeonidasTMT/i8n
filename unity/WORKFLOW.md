@@ -66,7 +66,7 @@ and baked-image labels (paint, not text — separate art track).
 - **One source of truth**: `pairs.txt` — one line per key, `JP literal=EN value`,
   UTF-8 no BOM. Everything else (inject files, QC datasets) is derived from it.
 - **Line-ending discipline:** record the table's line-ending style before editing
-  (CRLF in this project). A default LF rewrite silently converts every separator.
+  (some projects ship CRLF). A default LF rewrite silently converts every separator.
   Re-diff vs the backup after writing: changed-line count must equal the intended
   edit count exactly.
 - **Corpus binding law:** one source line → exactly ONE EN value, byte-identical in
