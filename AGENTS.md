@@ -25,8 +25,13 @@ demonstrable recurring error, it does not belong here.
    data layout). Read only that engine's folder: `README.md` then
    `WORKFLOW.md`; `FORMAT.md` / `ENCODING.md` when touching files; `QC.md`
    before shipping.
-2. Copy `template/` as the new project's repo root; fill `PROJECT.md` and
-   `STATUS.md`; copy `TRANSLATION.md` + `WORKSPACE.md` into its `01. docs/`.
+2. Copy `template/` as the new project's repo root, named `<GAME>_i8n`, as a
+   sibling of this library. Then: fill `PROJECT.md` and `STATUS.md`; fill the
+   copied `AGENTS.md` placeholders (source/target install paths, engine,
+   current state); copy `TRANSLATION.md` + `WORKSPACE.md` into its
+   `01. docs/`. `GLOSSARY.md`, `STYLE_GUIDE.md`, `DECISIONS.md` and
+   `CHARACTERS.md` stay empty until the character pass establishes them.
+   Initialization is not a task mode — it precedes all three.
 3. Read `TASK_MODES.md` and pick the mode for the task at hand. Translation
    follows `TRANSLATION.md`; editorial adds `SCENE_WORKFLOW.md` and, for
    whole-script passes, `prompts/EDITORIAL_PROMPT.md`; QC runs its own
@@ -51,5 +56,7 @@ without passing that filter; never create a doc merely because a folder exists.
 
 ## Tools
 
-`harness/` — translation dashboard + record backend (seed once per project,
-`harness_check.py` at closeout). Engine tools live in each engine's `tools/`.
+`harness/` — translation dashboard + record backend. Seed once per project
+from the project's `management/dashboard/`: `python app/server.py --seed`;
+run `python harness_check.py` at every closeout. Engine tools live in each
+engine's `tools/`.

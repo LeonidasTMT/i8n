@@ -15,8 +15,8 @@ contract (`01. docs/WORKSPACE.md`) and the translation doctrine
 
 ## Areas
 
-Standard tree — see `template` README in the i8n library for the table; each
-area has its own README here.
+Standard tree — see `README.md` (this workspace's template README, copied
+with the tree) for the area table; each area has its own README here.
 
 `management/dashboard/` carries the Translation Harness (canonical copy:
 `i8n/harness/`). Seed once (`python app/server.py --seed` — G2 preflight checks

@@ -54,7 +54,10 @@ writes EDITED rows, and reverse-patches `www/data` in place. `--dry` first.
 
 ## 6. Reflow and install
 
-Message lines rewrap to ≤51 chars at deploy time (reflow core). Install =
+Message lines rewrap to ≤51 chars at deploy time. The rewrap core is
+`reflow_text` in the project workspace's `tools/krkr/make_patch.py` (proven
+copy: the RJ316854 workspace; the repo ships the KAG example at
+`krkr/tools/reflow_example.py`). Install =
 copy patched `www/data` and `www/js` into the game bundle. `plugins.js`
 changes need a game relaunch; `www/data` changes do not.
 
