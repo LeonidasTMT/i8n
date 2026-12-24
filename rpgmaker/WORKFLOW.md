@@ -11,7 +11,8 @@ List the bundle: `www/data/Map*.json` count, `CommonEvents.json` size,
 
 ## 1. Engine-order dump (the review unit)
 
-Walk the game the way the engine runs it, not the way files are ordered:
+`tools/seq_dump.cjs` (see `tools/README.md`) walks the game the way the engine
+runs it, not the way files are ordered:
 maps in play order, events in index order, pages in order, called common
 events inlined at the call site, flag/variable-gated pages resolved against a
 known save state. Emit JP and current EN paired, with a `ctx:` header naming
@@ -56,9 +57,11 @@ writes EDITED rows, and reverse-patches `www/data` in place. `--dry` first.
 
 ## 6. Reflow and install
 
-Message lines rewrap to ≤51 chars at deploy time. The rewrap core is
-`reflow_text` in the project workspace's `tools/krkr/make_patch.py`; the repo
-ships the KAG example at `krkr/tools/reflow_example.py`. Install =
+MV's message window wraps at display time, so deploy-time rewrap was never
+needed in the proven run; if a playtest shows a line clipped or badly
+engine-wrapped, rewrap that line by hand. The rewrap core (`reflow_text`) is
+KAG-lineage: `krkr/tools/reflow_example.py` in this repo, the live one in the
+KAG workspaces' `tools/krkr/make_patch.py`. Install =
 copy patched `www/data` and `www/js` into the game bundle. `plugins.js`
 changes need a game relaunch; `www/data` changes do not.
 
